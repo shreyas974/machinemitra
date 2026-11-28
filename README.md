@@ -5,6 +5,8 @@ sound, warns you when it changes, and writes the fitter a ticket in Hindi or Eng
 
 - **Website:** https://shreyas974.github.io/machinemitra/
 - **App (works on a phone, nothing to install):** https://shreyas974.github.io/machinemitra/app/
+- **Demo video (2.5 min):** https://shreyas974.github.io/machinemitra/media/MachineMitra-demo.mp4
+- **Pitch deck:** [PowerPoint](https://shreyas974.github.io/machinemitra/media/MachineMitra-Build2036.pptx) · [PDF](https://shreyas974.github.io/machinemitra/media/MachineMitra-Build2036.pdf)
 - Built for **Build 2036**, the hackathon of the TiE Global Summit 2026, Indore · Frontier: **Manufacturing Renaissance**
 
 > No machine nearby? Open the app and tap **Try a sample machine**. It sets up a fan with a synthetic sound, a week
@@ -50,6 +52,9 @@ Two detectors, each calibrated on held-out healthy recordings of that machine
    catches a new tone, such as a bearing whine, that barely moves a distance over 320 dimensions. Its alert line is
    never under 4 healthy spreads, so a machine enrolled from few clips is not over-sensitive.
 
+Both detectors compare the **shape** of the sound, not its loudness: each clip's mean level is removed, so a
+phone held closer or a different microphone gain does not raise an alert (the level change is shown separately).
+
 The score is the larger of the two, each divided by its own alert line, so **1.0 is the alert line**: up to 1.0 is
 healthy, up to 1.25 watch, above that alert. This is the "first-shot", normal-only setting of the DCASE 2025
 Task 2 challenge.
@@ -64,8 +69,9 @@ rule-based writer is used, so it works fully offline.
 
 | Evidence | Result | Details |
 |---|---|---|
-| DCASE 2025 Task 2 benchmark, 5 machine types | **57.7 %** harmonic mean of AUC (source, target) and pAUC, against **56.3 %** and **56.9 %** for the two official baseline autoencoders, with no neural-network training | [docs/results_dcase.md](docs/results_dcase.md) |
-| Fan, target domain | AUC **67.0 %** against **38.8 %** and **38.6 %** for the baselines | same |
+| DCASE 2025 Task 2 benchmark, 5 machine types | **57.8 %** harmonic mean of AUC (source, target) and pAUC, against **56.3 %** and **56.9 %** for the two official baseline autoencoders, with no neural-network training | [docs/results_dcase.md](docs/results_dcase.md) |
+| Fan, target domain | AUC **56.6 %** against **38.8 %** and **38.6 %** for the baselines | same |
+| Phone microphone path (sample fan, learned and checked by mic) | healthy **0.83×**, faulty **6.22×** the alert line | [web/app/test](web/app/test) |
 | Browser vs Python | Identical log-mel features to 3 decimals; scores within 0.01 | [web/app/test/parity.mjs](web/app/test/parity.mjs) |
 | Speed in the app's JavaScript (laptop CPU) | Learning a machine about 65 ms; scoring a 10-second clip about 40 ms | same |
 | Ticket agent, 15 scenarios × 2 languages | **30/30** pass the guardrails, correct script for Hindi | [docs/results_agent.md](docs/results_agent.md) |
@@ -76,7 +82,8 @@ Baseline figures: Table 1 of the DCASE 2025 Task 2 paper ([arXiv:2506.10097](htt
 > **Honest limits.** MachineMitra is early warning for clear changes in sound, not fault prediction. DCASE faults are
 > subtle and recorded with factory noise; from only 5 healthy clips the model is close to chance on them, which is why
 > the app keeps learning from confirmed healthy checks. Field trials with Pithampur workshops are the next step and are
-> not part of these results. The sample machine's sounds are synthetic.
+> not part of these results. The sample machine's sounds are synthetic. A one-off noise during a recording (a
+> dropped tool) can raise a score; the ticket's first step is to record again.
 
 ## Run it
 

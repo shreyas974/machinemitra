@@ -6,8 +6,8 @@ Same scorer, enrolled from only K random healthy source-domain clips. Mean of 5 
 
 | Machine | AUC, mixed conditions | AUC, same condition |
 |---|---|---|
-| bearing | 55.1 | — |
-| fan | 52.2 | 54.5 |
-| gearbox | 52.3 | 55.0 |
-| slider | 54.7 | — |
-| valve | 46.2 | 44.9 |
+| bearing | 55.2 | — |
+| fan | 54.5 | 55.4 |
+| gearbox | 53.8 | 55.2 |
+| slider | 54.9 | — |
+| valve | 47.3 | 42.2 |

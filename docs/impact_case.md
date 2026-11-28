@@ -36,9 +36,9 @@ no condition monitoring: problems are found by ear, or when the machine stops.
 
 ## Evidence so far
 
-- On the public **DCASE 2025 Task 2** benchmark, our CPU-only detector reaches a **57.7 % harmonic mean** of AUC and
+- On the public **DCASE 2025 Task 2** benchmark, our CPU-only detector reaches a **57.8 % harmonic mean** of AUC and
   pAUC over five machine types, against **56.3 % / 56.9 %** for the official baseline autoencoders, with fan
-  target-domain AUC 67.0 % vs 38.8 % ([results](results_dcase.md)).
+  target-domain AUC 56.6 % vs 38.8 % ([results](results_dcase.md)).
 - In the app's JavaScript, learning a machine takes about **65 ms** and scoring a 10-second clip about **40 ms** on a laptop CPU (phones untested at the time of writing).
 - The app's ticket agent passes its guardrail checks on **30/30** scripted tickets in English and Hindi
   ([results](results_agent.md)).
