@@ -12,6 +12,11 @@ const DIM_BANDS = 64;
 /** Everything one clip contributes, computed once: frame vectors, band profile, explanation spectrum. */
 export function features(y) {
   const s = pool(logmel(y), DIM_BANDS); // frames x 64
+  // compare the shape of the sound, not its loudness: a phone held closer or a different mic gain shifts every
+  // band by the same dB, so each clip's mean level is removed (the change in level is reported separately)
+  let level = 0; for (const f of s) for (let b = 0; b < DIM_BANDS; b++) level += f[b];
+  level /= s.length * DIM_BANDS;
+  for (const f of s) for (let b = 0; b < DIM_BANDS; b++) f[b] -= level;
   const n = s.length - CONTEXT + 1;
   const vecs = [];
   for (let i = 0; i < n; i += STRIDE) {
@@ -22,8 +27,11 @@ export function features(y) {
   const profile = new Float64Array(DIM_BANDS);
   for (const f of s) for (let b = 0; b < DIM_BANDS; b++) profile[b] += f[b];
   for (let b = 0; b < DIM_BANDS; b++) profile[b] /= s.length;
-  return { vecs, profile, bands: bandEnergyDb(y) };
+  return { vecs, profile, bands: bandEnergyDb(y), level };
 }
+
+const avg = (xs) => Array.from(xs).reduce((a, b) => a + b, 0) / xs.length;
+const shapeOf = (bands) => { const m = avg(bands); return Array.from(bands, (b) => b - m); };
 
 // a small seeded generator so a machine's memory is the same on every rebuild
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -102,8 +110,9 @@ export function fit(clipFeatures, seed = 0) {
     }
   }
   const tPattern = thresholdOf(pat), tBand = Math.max(thresholdOf(band), MIN_BAND_Z);
-  // the explanation baseline: mean and spread of the 16 Welch bands
-  const eb = meanStd(clipFeatures.map((f) => f.bands));
+  // the explanation baseline: mean and spread of each clip's 16-band shape (its bands less their own mean)
+  const eb = meanStd(clipFeatures.map((f) => shapeOf(f.bands)));
+  const levelMean = clipFeatures.reduce((a, f) => a + avg(f.bands), 0) / n;
   return {
     version: 1, nClips: n, seed,
     mean: Array.from(mean), std: Array.from(std),
@@ -111,7 +120,7 @@ export function fit(clipFeatures, seed = 0) {
     bandMean: Array.from(bs.mean), bandStd: Array.from(bandStd),
     tPattern, tBand,
     enrollScores: pat.map((p, i) => Math.max(p / tPattern, band[i] / tBand)),
-    explainMean: Array.from(eb.mean), explainStd: Array.from(eb.std, (x) => x + 0.5),
+    explainMean: Array.from(eb.mean), explainStd: Array.from(eb.std, (x) => x + 0.5), explainLevel: levelMean,
   };
 }
 
@@ -130,10 +139,10 @@ export function status(ratio) {
 
 /** Which of the 16 bands moved most against the healthy baseline. */
 export function explain(model, f, top = 3) {
-  const delta = Array.from(f.bands, (b, i) => b - model.explainMean[i]);
+  const delta = Array.from(shapeOf(f.bands), (b, i) => b - model.explainMean[i]);
   const z = delta.map((d, i) => d / model.explainStd[i]);
   const order = z.map((v, i) => [Math.abs(v), i]).sort((a, b) => b[0] - a[0]).slice(0, top).map(([, i]) => i);
-  const overall = delta.reduce((a, b) => a + b, 0) / delta.length;
+  const overall = avg(f.bands) - (model.explainLevel ?? avg(f.bands));
   return {
     changes: order.map((i) => ({ band: i, changeDb: +delta[i].toFixed(1), z: +z[i].toFixed(1), direction: delta[i] > 0 ? 'louder' : 'quieter' })),
     overallDb: +overall.toFixed(1),

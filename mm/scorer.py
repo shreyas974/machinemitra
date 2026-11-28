@@ -29,8 +29,11 @@ THRESHOLD_PCT = 99.0
 
 
 def pooled_logmel(y: np.ndarray) -> np.ndarray:
+    """64-band log-mel with the clip's mean level removed: the shape of the sound, not its loudness, so a phone
+    held closer or a different mic gain does not look like a fault."""
     s = logmel(y)
-    return s.reshape(N_MELS, -1, s.shape[1]).mean(axis=1)
+    s = s.reshape(N_MELS, -1, s.shape[1]).mean(axis=1)
+    return s - s.mean()
 
 
 def frame_vectors(y: np.ndarray, s: np.ndarray | None = None) -> np.ndarray:

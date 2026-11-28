@@ -25,9 +25,10 @@ def band_energy_db(y: np.ndarray) -> np.ndarray:
 
 
 def baseline(clips: list[np.ndarray]) -> dict:
-    """Mean and spread of band energies over healthy clips."""
+    """Mean and spread of each healthy clip's band shape (its bands less their own mean), and the mean level."""
     e = np.stack([band_energy_db(y) for y in clips])
-    return {"mean": e.mean(0), "std": e.std(0) + 0.5}
+    shape = e - e.mean(axis=1, keepdims=True)
+    return {"mean": shape.mean(0), "std": shape.std(0) + 0.5, "level": float(e.mean())}
 
 
 def band_label(i: int) -> str:
@@ -39,12 +40,13 @@ def band_label(i: int) -> str:
 def explain(y: np.ndarray, base: dict, top: int = 3) -> dict:
     """Top changed bands (dB change and z-score vs healthy spread) and an overall loudness change."""
     e = band_energy_db(y)
-    delta = e - base["mean"]
+    delta = (e - e.mean()) - base["mean"]
     z = delta / base["std"]
     order = np.argsort(-np.abs(z))[:top]
     changes = [{"band": band_label(i), "change_db": round(float(delta[i]), 1), "z": round(float(z[i]), 1),
                 "direction": "louder" if delta[i] > 0 else "quieter"} for i in order]
-    return {"changes": changes, "overall_db": round(float(np.mean(delta)), 1), "band_db": e.tolist()}
+    return {"changes": changes, "overall_db": round(float(e.mean() - base.get("level", e.mean())), 1),
+            "band_db": (e - e.mean()).tolist()}
 
 
 def figure(base: dict, result: dict, title: str = "Sound profile vs healthy baseline"):

@@ -14,3 +14,4 @@ jobs:
       - run: pytest -q
       - run: node web/app/test/agent_eval.mjs
       - run: node web/app/test/synth.mjs
+      - run: node web/app/test/level.mjs
