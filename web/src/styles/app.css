@@ -12,6 +12,7 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
@@ -57,7 +58,7 @@ p { margin: 0; }
 .menu a:hover, .menu button:hover { background: var(--fill); }
 .menu svg, .acctbtn .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
-@media (max-width: 520px) { .mode { padding: 6px 10px 6px 22px; font-size: 12px; } .brand span { display: none; } .acctbtn .btn span { display: none; } .acctbtn .btn { padding: 0 12px; } }
+@media (max-width: 520px) { .mode { padding: 6px 10px 6px 22px; font-size: 12px; } .top .brand span { display: none; } .acctbtn .btn span { display: none; } .acctbtn .btn { padding: 0 12px; } }
 
 /* tabs */
 .tabs a { text-decoration: none; }
