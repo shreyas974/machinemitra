@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MachineMitra app: machine sound checks</title>
+<meta name="description" content="Record a machine running well, then check it any time. MachineMitra scores the sound on this phone and writes a ticket in Hindi or English when it changes.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..600&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="#/" aria-label="MachineMitra, machines">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="5.5" rx="2.75"/><rect x="2" y="9.25" width="14" height="5.5" rx="2.75"/><rect x="2" y="16" width="8" height="5.5" rx="2.75"/></svg>
+      <span>MachineMitra</span>
+    </a>
+    <nav class="tabs tabs--top" aria-label="App">
+      <a href="#/" data-tab="machines">Machines</a>
+      <a href="#/tickets" data-tab="tickets">Tickets</a>
+      <a href="#/settings" data-tab="settings">Settings</a>
+    </nav>
+    <span class="mode" id="mode" title="Where checks run">On this phone</span>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1" aria-live="polite"></main>
+
+<nav class="tabs tabs--bottom" aria-label="App">
+  <a href="#/" data-tab="machines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6m5 12V9m5 9v-6m5 6V4"/></svg>Machines</a>
+  <a href="#/tickets" data-tab="tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-3.5-2-3.5 2-3.5-2L5 20z"/><path d="M9 9h6M9 13h4"/></svg>Tickets</a>
+  <a href="#/settings" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="dlg" id="dlg"><form method="dialog"><h2 id="dlg-h"></h2><p id="dlg-p"></p><div class="row row--end"><button class="btn btn--ghost" value="cancel">Cancel</button><button class="btn btn--danger" value="ok" id="dlg-ok">Delete</button></div></form></dialog>
+<noscript><p class="noscript">MachineMitra needs JavaScript to record and score sound on this device.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

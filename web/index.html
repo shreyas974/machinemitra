@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sage" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MachineMitra: sound checks for workshop machines</title>
+<meta name="description" content="A phone app that learns each machine's healthy sound and warns small factories when it changes, with a ticket in Hindi or English for the fitter.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MachineMitra: sound checks for workshop machines">
+<meta property="og:description" content="Record a machine running well for 30 seconds; MachineMitra warns you when its sound changes.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> : no domain yet -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f3f3f3; --p-ink: #232323; --p-muted: #686868;
+  --p-accent: #a1ffcb; --p-accent-ink: #232323; --p-action: #232323; --p-action-ink: #ffffff;
+  --p-inv-bg: #232323; --p-inv-surface: #303030; --p-inv-ink: #ffffff; --p-inv-muted: #a4a4a4;
+  --p-inv-accent: #a1ffcb; --p-inv-accent-ink: #232323; --p-inv-action: #a1ffcb; --p-inv-action-ink: #232323;
+  --font-display: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/moments/liquid-type/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<!-- page CSS: only what sits inside a visual (the MachineMitra screens drawn as live HTML) and one --p-h per card group -->
+<style>
+  /* status colours of the product's own states, used inside the drawn screens only */
+  .mm { --ok: #17784a; --warn: #9a6a00; --bad: #b42318; font-family: var(--font-text); }
+  .mm .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .mm .chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 500; background: var(--u-fill-2); color: var(--u-ink); white-space: nowrap; }
+  .mm .chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
+  .mm .chip--bad { color: var(--bad); background: color-mix(in oklab, var(--bad) 10%, var(--u-bg)); }
+  .mm .chip--bad i { opacity: 1; }
+  .mm .wave { display: flex; align-items: center; gap: 3px; height: 28px; }
+  .mm .wave i { flex: 0 0 3px; border-radius: 2px; background: color-mix(in oklab, var(--u-ink) 55%, var(--u-bg)); }
+  .mm .bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; padding-top: 6px; border-bottom: 1px solid var(--u-line); }
+  .mm .bars i { flex: 1; border-radius: 3px 3px 0 0; background: var(--u-fill-3); }
+  .mm .bars i.is-up { background: var(--bad); }
+  .mm .lbl { font-size: 12px; color: var(--u-muted); }
+
+  /* the hero window: the machine list beside one check, its story in the top 260px */
+  .mmw { --fx-bg: #ffffff; --fx-ink: #232323; --fx-muted: #5c5c5c; background: #ffffff; border: 1px solid var(--u-border); border-radius: 14px; box-shadow: var(--u-shadow); overflow: hidden; color: var(--u-ink); text-align: left; }
+  .mmw__bar { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .mmw__bar .sp { flex: 1; }
+  .mmw__dots { display: flex; gap: 6px; } .mmw__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--u-fill-3); }
+  .mmw__body { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 280px; }
+  .mmw__list { border-right: 1px solid var(--u-line); padding: 8px; display: grid; align-content: start; gap: 2px; }
+  .mmw__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+  .mmw__row b { font-weight: 500; } .mmw__row span { grid-column: 1 / -1; font-size: 12px; color: var(--u-muted); }
+  .mmw__row.is-on { box-shadow: inset 3px 0 0 var(--u-ink); border-radius: 0 10px 10px 0; }
+  .mmw__main { padding: 14px 20px; display: grid; align-content: start; gap: 10px; font-size: 13px; }
+  .mmw__rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 10px; }
+  .mmw__dot { width: 28px; height: 28px; border-radius: 50%; background: var(--u-ink); display: grid; place-items: center; }
+  .mmw__dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  .mmw__result { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .mmw__result strong { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--bad); }
+  .mmw__ticket { border: 1px solid var(--u-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+  .mmw__ticket p { margin: 0; line-height: 1.45; }
+  .mmw__ticket ol { margin: 0; padding-left: 18px; display: grid; gap: 3px; list-style: decimal; }
+  .mmw__acts { display: flex; gap: 8px; }
+  .mmw__acts span { height: 30px; padding: 0 12px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; border: 0; background: #ebebeb; color: #232323; }
+  .mmw__acts span:first-child { background: #232323; color: #ffffff; }
+  @media (max-width: 639px) { .mmw__body { grid-template-columns: minmax(0, 1fr); } .mmw__list, .mmw__rec, .mmw__acts { display: none; } .mmw__bar .mmw__ctx { display: none; } .mmw__ticket ol li + li { display: none; } }
+
+  /* the app frame (sections-library: app-frame), its recipe CSS as given */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  .mml__head, .mmo__head { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .mml__head b, .mmo__head b { font-weight: 500; } .mml__head .sp, .mmo__head .sp { flex: 1; }
+  .mml__row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 11px 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .mml__row.is-on { box-shadow: inset 3px 0 0 var(--u-ink); }
+  .mml__ic { width: 34px; height: 34px; border-radius: 9px; background: var(--u-fill-2); display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+  .mml__row b { font-weight: 500; display: block; } .mml__row small { display: block; font-size: 12px; color: var(--u-muted); }
+  .mmo__body { padding: 20px 24px; display: grid; gap: 18px; }
+  .mmo__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mmo__stat { border: 1px solid var(--u-line); border-radius: 10px; padding: 12px 14px; }
+  .mmo__stat strong { display: block; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+  .mmo__trend { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 88px; padding: 8px 0 0; border-bottom: 1px solid var(--u-line); position: relative; }
+  .mmo__trend i { flex: 0 0 36px; border-radius: 4px 4px 0 0; background: var(--u-fill-3); }
+  .mmo__trend i.is-bad { background: var(--bad); }
+  .mmo__trend::before { content: ""; position: absolute; left: 0; right: 0; bottom: 55%; border-top: 1px dashed color-mix(in oklab, var(--bad) 60%, transparent); }
+  .mmo__card { border: 1px solid var(--u-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; font-size: 13px; }
+  .mmo__card p { margin: 0; line-height: 1.5; }
+  .mmo__card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .mmo__card li { list-style: disc; }
+  @media (max-width: 639px) { .mmo__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mmo__grid > :last-child, .mmo__trendwrap { display: none; } }
+
+  /* step and feature fragments: one small piece of the app each */
+  #how .panel { --p-h: 300px; }
+  #features .panel { --p-h: 300px; }
+  /* the tablet stacks the three steps into two screens and keeps the features' two screens full */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #how { --h: 2; }
+    #how .panel { --p-h: calc((200svh - 880px) / 3 - 16px); }
+    #features .panel { --p-h: 260px; }
+    #features > .wrap > .grid:last-child, #features > .wrap > .group > .grid:last-child { align-self: stretch; flex: 1 1 auto; min-height: 0; }
+  }
+  @media (max-width: 639px) { #how .panel { --p-h: 200px; } #features .panel { --p-h: 160px; } }
+  .frag { width: 100%; font-size: 13px; }
+  .frag__body { padding: 14px 16px; display: grid; gap: 12px; }
+  .frag__rec { display: flex; align-items: center; gap: 14px; }
+  .frag__btn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--p-accent, #a1ffcb); background: var(--u-ink); display: grid; place-items: center; flex: none; }
+  .frag__btn::after { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #e5484d; }
+  .frag__clips { display: flex; gap: 6px; } .frag__clips i { flex: 1; height: 6px; border-radius: 3px; background: var(--u-fill-3); } .frag__clips i.is-done { background: var(--u-ink); }
+  .frag__gauge { display: grid; gap: 8px; }
+  .frag__meter { position: relative; height: 10px; border-radius: 6px; background: var(--u-fill-2); }
+  .frag__meter b { position: absolute; inset: 0 auto 0 0; width: 52%; border-radius: 6px; background: var(--p-accent, #a1ffcb); }
+  .frag__meter s { position: absolute; top: -4px; bottom: -4px; left: 72%; width: 2px; background: var(--u-ink); }
+  .frag__big { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+  .frag__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--u-line); }
+  .frag__row:last-child { border-bottom: 0; }
+  .frag__sw { width: 34px; height: 20px; border-radius: 99px; background: var(--u-fill-3); position: relative; flex: none; }
+  .frag__sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .frag__sw.is-on { background: var(--u-ink); } .frag__sw.is-on::after { left: 17px; }
+  .frag__confirm { height: 34px; border-radius: 99px; background: var(--u-ink); color: var(--u-bg); display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; font-weight: 500; }
+  .frag__cost { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; align-items: baseline; }
+  .frag__cost strong { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; text-align: right; }
+
+  /* readable text at 7:1: the hero's lead and the app section's line in a dark grey, not the label grey */
+  .hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 84%, var(--bg)); }
+  @media (max-width: 639px) { .hero--centred .pill .muted { display: none; } }
+  /* the statement moment's section */
+  #idea .t-lead { max-width: 52ch; margin-top: var(--s-6); }
+  #faq .faq__tips { height: max(220px, calc(100svh - 500px)); }
+  @media (min-width: 800px) and (max-width: 1023px) { #faq .faq__tips { height: 150px; } }
+  @media (min-width: 640px) and (max-width: 799px) { #faq .faq__tips { display: none; } }
+  @media (max-width: 639px) { #faq .faq__tips { height: calc(100lvh - 340px); } }
+  #faq .faq__marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
+  #faq .faq__marks .ic-tile { width: auto; height: 64px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--g-alt, #f3f3f3); }
+  /* the diagram on the dark band */
+  #detect .frame { aspect-ratio: 1 / 1; max-height: 640px; }
+  @media (min-width: 640px) and (max-width: 1023px) { #detect .frame { aspect-ratio: auto; height: calc(100svh - 640px); max-height: none; } }
+  @media (max-width: 639px) { #detect .frame { aspect-ratio: auto; height: calc(100lvh - 300px); max-height: none; } }
+  @media (max-width: 1023px) { #faq .wrap > .span-5 { grid-column: 1 / -1; } #detect .frame { margin-top: var(--s-6); } }
+  .brk { width: 100%; --fx-bg: #ffffff; --fx-ink: #232323; --fx-muted: #5c5c5c; color: #232323; }
+  .brk__body { padding: 18px 20px; display: grid; gap: 14px; font-size: 13px; }
+  .brk__row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 52px; align-items: center; gap: 12px; }
+  .brk__bar { position: relative; height: 10px; border-radius: 6px; background: var(--u-fill-2); }
+  .brk__bar b { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: color-mix(in oklab, var(--u-ink) 70%, var(--u-bg)); }
+  .brk__bar b.is-bad { background: var(--bad); }
+  .brk__bar s { position: absolute; top: -4px; bottom: -4px; left: 50%; width: 2px; background: var(--u-ink); }
+  .brk__tbl { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 20px; padding-bottom: 4px; }
+  .brk__tbl span:nth-child(3n+1) { font-weight: 500; }
+  .brk__axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--u-muted); }
+  @media (max-width: 639px) { .brk__row { grid-template-columns: 112px minmax(0, 1fr) 44px; } }
+  #detect .t-lead { margin-top: var(--s-5); }
+  #detect .facts { display: grid; gap: var(--s-3); margin: var(--s-5) 0; padding: 0; list-style: none; }
+  #detect .facts li { padding-top: var(--s-3); border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); }
+</style>
+</head>
+<body>
+<!-- type: software (an AI app for machine-health checks; site-kind software)
+     deal: hero centred, nav nav-centre (dealt nav-cards, re-dealt: no photographs for its panel), close close-type,
+           footer footer-columns, rhythm dark-band, buttons pill, mark stack, grounds: lit ground sage behind UI
+     effect: painterly-landscape in the hero window (the one effect); card group grounds: gradient-mesh (steps only)
+     moments: liquid-type in #idea (the statement: every machine has a healthy sound; it ripples like a sound wave)
+     palette white-mint-tiles: a white ground and a mint accent, the green a fitter reads as "running well".
+     plan (screens at 1440): hero 1 · app 1 · how 1 · idea 1 (moment) · detect 1 (dark band) · features 2 · faq 1 · footer 1 -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>MachineMitra</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#app">Machines</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how">Setup</a></div>
+      <div class="nav__item"><a class="nav__link" href="#detect">Detection</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="app/">Open the app</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#how"><span>Free in the browser</span><span class="muted">No sensor to buy</span></a>
+        <h1 id="hero-h">Sound checks for workshop machines</h1>
+        <p class="hero__lead">Record a machine running well for 30 seconds. MachineMitra learns that sound, warns you when it changes and writes the fitter a ticket in Hindi or English.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="app/">Open the app<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#how">See the 3 steps</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="11" role="img" aria-label="MachineMitra checking Fan 1: the sound is 1.45 times over its alert line and a Hindi ticket lists what to check">
+        <div class="ly-piece mmw ui mm" aria-hidden="true">
+          <div class="mmw__bar"><span class="mmw__dots"><i></i><i></i><i></i></span><span><b>Fan 1</b> · Bay 2</span><span class="sp"></span><span class="mmw__ctx">Check · 10 s · on this phone</span></div>
+          <div class="mmw__body">
+            <div class="mmw__list">
+              <div class="mmw__row is-on"><b>Fan 1</b><span class="chip chip--bad"><i></i>Alert</span><span>Checked 10:42</span></div>
+              <div class="mmw__row"><b>Compressor A</b><span class="chip"><i></i>Healthy</span><span>Checked 10:31</span></div>
+            </div>
+            <div class="mmw__main" data-ly-steps="900">
+              <div class="mmw__rec"><span class="mmw__dot"></span><span class="wave"><i style="height:59%"></i><i style="height:37%"></i><i style="height:68%"></i><i style="height:24%"></i><i style="height:27%"></i><i style="height:86%"></i><i style="height:30%"></i><i style="height:64%"></i><i style="height:92%"></i><i style="height:25%"></i><i style="height:82%"></i><i style="height:45%"></i><i style="height:22%"></i><i style="height:29%"></i><i style="height:73%"></i><i style="height:71%"></i><i style="height:26%"></i><i style="height:48%"></i><i style="height:29%"></i><i style="height:88%"></i><i style="height:72%"></i><i style="height:25%"></i><i style="height:90%"></i><i style="height:33%"></i><i style="height:46%"></i><i style="height:92%"></i><i style="height:25%"></i><i style="height:91%"></i><i style="height:92%"></i><i style="height:68%"></i><i style="height:24%"></i><i style="height:46%"></i><i style="height:23%"></i><i style="height:89%"></i><i style="height:35%"></i><i style="height:55%"></i><i style="height:71%"></i><i style="height:36%"></i><i style="height:87%"></i><i style="height:33%"></i><i style="height:91%"></i><i style="height:57%"></i><i style="height:89%"></i><i style="height:41%"></i><i style="height:31%"></i><i style="height:92%"></i><i style="height:91%"></i><i style="height:42%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:88%"></i><i style="height:26%"></i><i style="height:90%"></i><i style="height:25%"></i><i style="height:44%"></i><i style="height:81%"></i><i style="height:86%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:77%"></i><i style="height:92%"></i><i style="height:76%"></i><i style="height:64%"></i><i style="height:56%"></i></span><span class="mono">0:10</span></div>
+              <div class="mmw__result" data-step><strong class="mono">1.45×</strong><span>the alert line · 3.1–4.2 kHz up 12.1 dB</span></div>
+              <div class="mmw__ticket" data-step lang="hi"><p><b>जल्द जाँच करें — Fan 1</b></p><ol><li>बेयरिंग का तापमान और लुब्रिकेशन जाँचें।</li><li>ढीले बोल्ट, गार्ड या कवर देखें।</li></ol></div>
+              <div class="mmw__acts" data-step><span>Send to fitter</span><span>Mark healthy</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="app-h" class="span-5">Every machine and its last check</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Pick a machine, record 10 seconds and read the result: healthy, watch or alert, the frequency bands that moved, and the first things to check.</p>
+          <a class="link" href="#how">See the 3 setup steps</a>
+        </div>
+      </div>
+      <div class="ui app fill mm" role="img" aria-label="MachineMitra's machine list beside the detail of Fan 1: its health trend over seven checks, the latest alert and the ticket" data-ui-pause-host>
+        <div class="app__pane app__pane--list" aria-hidden="true">
+          <div class="mml__head"><b>Machines</b><span class="lbl">Bay 1–3</span><span class="sp"></span><span class="chip">9 enrolled</span></div>
+          <div class="mml__row is-on"><span class="mml__ic">FN</span><span><b>Fan 1</b><small>Bay 2 · checked 10:42 · 1.45×</small></span><span class="chip chip--bad"><i></i>Alert</span></div>
+          <div class="mml__row"><span class="mml__ic">CP</span><span><b>Compressor A</b><small>Bay 1 · checked 10:31 · 0.62×</small></span><span class="chip"><i></i>Healthy</span></div>
+          <div class="mml__row"><span class="mml__ic">LT</span><span><b>Lathe 2</b><small>Bay 1 · checked 09:58 · 0.71×</small></span><span class="chip"><i></i>Healthy</span></div>
+          <div class="mml__row"><span class="mml__ic">PM</span><span><b>Pump 3</b><small>Bay 3 · checked 09:20 · 1.12×</small></span><span class="chip"><i></i>Watch</span></div>
+          <div class="mml__row"><span class="mml__ic">GR</span><span><b>Grinder</b><small>Bay 2 · checked 09:05 · 0.55×</small></span><span class="chip"><i></i>Healthy</span></div>
+          <div class="mml__row"><span class="mml__ic">CN</span><span><b>CNC 1 spindle</b><small>Bay 1 · checked 08:47 · 0.68×</small></span><span class="chip"><i></i>Healthy</span></div>
+          <div class="mml__row"><span class="mml__ic">MB</span><span><b>Motor B</b><small>Bay 3 · checked 08:30 · 0.80×</small></span><span class="chip"><i></i>Healthy</span></div>
+          <div class="mml__row"><span class="mml__ic">DR</span><span><b>Pillar drill</b><small>Bay 2 · checked yesterday · 0.49×</small></span><span class="chip"><i></i>Healthy</span></div>
+          <div class="mml__row"><span class="mml__ic">BL</span><span><b>Blower</b><small>Bay 3 · checked yesterday · 0.77×</small></span><span class="chip"><i></i>Healthy</span></div>
+        </div>
+        <div class="app__pane app__pane--open" aria-hidden="true">
+          <div class="mmo__head"><b>Fan 1</b><span class="lbl">Bay 2 · enrolled from 25 healthy clips</span><span class="sp"></span><span class="chip chip--bad"><i></i>Alert</span></div>
+          <div class="mmo__body" data-ly-steps="1100">
+            <div class="mmo__grid">
+              <div class="mmo__stat"><span class="lbl">Latest check</span><strong class="mono">1.45×</strong><span class="lbl">the alert line</span></div>
+              <div class="mmo__stat"><span class="lbl">Biggest change</span><strong class="mono">+12.1 dB</strong><span class="lbl">3.1–4.2 kHz</span></div>
+              <div class="mmo__stat"><span class="lbl">Checks this week</span><strong class="mono">7</strong><span class="lbl">6 healthy, 1 alert</span></div>
+            </div>
+            <div class="mmo__card" data-step>
+              <p><b>Inspect soon.</b> 1.45 times the alert line.</p>
+              <ul><li>3.1–4.2 kHz louder by 12.1 dB</li><li>Check bearing temperature and lubrication</li><li>Look for loose bolts, guards or covers</li></ul>
+            </div>
+            <div class="mmw__acts mm" data-step><span>Send to fitter</span><span>Mark healthy</span></div>
+            <div class="mmo__trendwrap"><span class="lbl">Score against the alert line, last 7 checks</span>
+              <div class="mmo__trend"><i style="height:38%"></i><i style="height:41%"></i><i style="height:36%"></i><i style="height:44%"></i><i style="height:40%"></i><i style="height:39%"></i><i class="is-bad" style="height:80%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h">Set up a machine in 3 steps</h2>
+        <p><a class="link" href="#faq">Read the recording tips</a></p>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-4">
+          <span class="step-num">1</span>
+          <h3>Record its healthy sound</h3>
+          <p>Record 3 to 5 clips of 10 seconds while it runs well, 20 to 30 cm away.</p>
+          <div class="panel" data-fx="gradient-mesh" data-fx-seed="31" data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}' data-fx-params='{"drift":0,"speed":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:330px;--ax:max(24px, 50% - 165px);--ay:40px;--ay-sm:24px">
+              <div class="ui ui-panel frag mm" role="img" aria-label="Recording the third of five healthy clips">
+                <div class="ui-head"><span class="ui-title">Enroll · Fan 1</span><span class="ui-spacer"></span><span class="lbl">Clip 3 of 5</span></div>
+                <div class="frag__body">
+                  <div class="frag__rec"><span class="frag__btn"></span><span class="wave"><i style="height:40%"></i><i style="height:70%"></i><i style="height:52%"></i><i style="height:86%"></i><i style="height:46%"></i><i style="height:64%"></i><i style="height:38%"></i><i style="height:76%"></i><i style="height:58%"></i><i style="height:44%"></i><i style="height:68%"></i><i style="height:50%"></i></span></div>
+                  <div class="frag__clips"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i></i><i></i></div>
+                  <span class="lbl mono">0:07 of 0:10</span>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">2</span>
+          <h3>Check the machine from one spot</h3>
+          <p>Record 10 seconds from the same spot; the phone scores it against the healthy sound.</p>
+          <div class="panel" data-fx="gradient-mesh" data-fx-seed="47" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"drift":0,"speed":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:330px;--ax:max(24px, 50% - 165px);--ay:40px;--ay-sm:24px">
+              <div class="ui ui-panel frag mm" role="img" aria-label="A check of Compressor A: healthy, at 0.73 times its alert line">
+                <div class="ui-head"><span class="ui-title">Check · Compressor A</span><span class="ui-spacer"></span><span class="chip"><i></i>Healthy</span></div>
+                <div class="frag__body frag__gauge">
+                  <span class="frag__big mono">0.73×</span>
+                  <span class="lbl">of the alert line</span>
+                  <span class="lbl">Sounds like its 5 healthy recordings</span>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">3</span>
+          <h3>Fix the machine from the ticket</h3>
+          <p>On a change, MachineMitra lists what moved and 3 to 5 things to check.</p>
+          <div class="panel" data-fx="gradient-mesh" data-fx-seed="59" data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}' data-fx-params='{"drift":0,"speed":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:330px;--ax:max(24px, 50% - 165px);--ay:40px;--ay-sm:24px">
+              <div class="ui ui-panel frag mm" role="img" aria-label="A ticket in Hindi for Pump 3 listing what to check">
+                <div class="ui-head"><span class="ui-title">Ticket · Pump 3</span><span class="ui-spacer"></span><span class="chip"><i></i>Watch</span></div>
+                <div class="frag__body" lang="hi">
+                  <b>नज़र रखें — Pump 3</b>
+                  <span>3.6–5.0 kHz: आवाज़ 4.4 dB बढ़ी</span>
+                  <span>1. उसी जगह से दोबारा रिकॉर्ड करें।</span>
+                  <span>2. ढीले बोल्ट, गार्ड या कवर देखें।</span>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="idea" data-moment="liquid-type" aria-labelledby="idea-h">
+    <div class="wrap">
+      <h2 id="idea-h" class="mo-lt__type">Every machine has a healthy sound</h2>
+      <p class="t-lead">MachineMitra keeps that sound as the machine's baseline and compares every new recording with it, so it needs no recordings of breakdowns to start.</p>
+    </div>
+  </section>
+
+  <section class="section ground-inverse g2m" id="detect" aria-labelledby="detect-h">
+    <div class="wrap grid">
+        <div class="span-5">
+          <h2 id="detect-h">Two detectors in one sound model</h2>
+          <p class="t-lead">A pattern detector compares short slices of sound with the machine's healthy memory. A band detector watches 64 frequency bands for a new tone. Either one can raise the alert.</p>
+          <ul class="facts">
+            <li>57.7% on the DCASE 2025 machine-sound benchmark; its two baselines score 56.3% and 56.9%</li>
+            <li>No recordings of failures needed</li>
+            <li>The alert line is set from each machine's own healthy clips</li>
+          </ul>
+          <a class="link" href="https://github.com/shreyas974/machinemitra/blob/main/docs/results_dcase.md">Read the benchmark results</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7">
+          <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:560px;--ax:max(24px, 50% - 280px);--ay:48px;--ay-sm:24px">
+            <div class="ui ui-panel mm brk" role="img" aria-label="Check detail for Fan 1: the pattern detector at 0.82 times its alert line, the band detector at 1.45 times, and 16 frequency bands with the 3.1 to 4.2 kHz band raised">
+              <div class="ui-head"><span class="ui-title">Fan 1 · check 10:42</span><span class="ui-spacer"></span><span class="chip chip--bad"><i></i>Alert</span></div>
+              <div class="brk__body" aria-hidden="true">
+                <div class="brk__row"><span>Pattern detector</span><span class="brk__bar"><b style="width:41%"></b><s></s></span><span class="mono">0.82×</span></div>
+                <div class="brk__row"><span>Band detector</span><span class="brk__bar"><b class="is-bad" style="width:72.5%"></b><s></s></span><span class="mono">1.45×</span></div>
+                <span class="lbl">Change in 16 frequency bands against the healthy baseline</span>
+                <div class="bars"><i style="height:38%"></i><i style="height:14%"></i><i style="height:8%"></i><i style="height:6%"></i><i style="height:4%"></i><i style="height:10%"></i><i style="height:12%"></i><i style="height:30%"></i><i style="height:26%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:8%"></i><i class="is-up" style="height:96%"></i><i style="height:12%"></i><i style="height:9%"></i><i style="height:7%"></i></div>
+                <div class="brk__axis"><span>50 Hz</span><span>1 kHz</span><span>8 kHz</span></div>
+                <span class="lbl">Largest changes</span>
+                <div class="brk__tbl">
+                  <span>3.1–4.2 kHz</span><span class="mono">+12.1 dB</span><span class="mono">6.8× its spread</span>
+                  <span>1.2–1.6 kHz</span><span class="mono">+2.5 dB</span><span class="mono">1.4× its spread</span>
+                  <span>632–869 Hz</span><span class="mono">−4.3 dB</span><span class="mono">1.2× its spread</span>
+                </div>
+                <span class="lbl">Alert line set from 25 healthy clips of this fan</span>
+              </div>
+            </div>
+          </div></div>
+        </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Built for a 10-machine workshop. <span class="muted">Nothing to install or wire.</span></h2>
+          <p><a class="link" href="privacy.html">Read how recordings are kept</a></p>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Keeps recordings on the phone</h3>
+            <p>Checks run in the phone's browser and the audio never leaves the device.</p>
+            <div class="panel">
+              <div class="stage"><div class="at-right" style="--ax:32px;--ay:48px">
+                <div class="ui ui-panel frag mm" role="img" aria-label="Settings: checks run on this phone, recordings are never uploaded, tickets are shared only by you">
+                  <div class="ui-head"><span class="ui-title">Settings</span></div>
+                  <div class="frag__body">
+                    <div class="frag__row"><span>Where checks run</span><b>This phone</b></div>
+                    <div class="frag__row"><span>Recordings uploaded</span><b>Never</b></div>
+                    <div class="frag__row"><span>Tickets shared</span><b>By you</b></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Writes tickets in Hindi</h3>
+            <p>Each ticket quotes its numbers and lists what to check, with a voice note.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:24px">
+                <div class="ui ui-panel frag mm" role="img" aria-label="A Hindi ticket for Fan 1 with its evidence and two checks">
+                  <div class="ui-head"><span class="ui-title">Ticket · Fan 1</span><span class="ui-spacer"></span><span class="chip chip--bad"><i></i>Alert</span></div>
+                  <div class="frag__body" lang="hi">
+                    <b>जल्द जाँच करें — Fan 1</b>
+                    <span>स्कोर 1.45, अलर्ट सीमा 1.00</span>
+                    <span>3.1–4.2 kHz: आवाज़ 12.1 dB बढ़ी</span>
+                    <span>1. बेयरिंग का तापमान और लुब्रिकेशन जाँचें।</span>
+                    <span>2. ढीले बोल्ट, गार्ड या कवर देखें।</span>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Learns each machine's normal sound</h3>
+          <p>When a fitter finds nothing wrong, one tap adds that clip to its healthy memory.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 200px)">
+              <div class="ui ui-panel frag mm" role="img" aria-label="Confirming a check as healthy grows the memory to 6 recordings">
+                <div class="ui-head"><span class="ui-title">Inspected · Pump 3</span></div>
+                <div class="frag__body">
+                  <span>Nothing wrong found?</span>
+                  <span class="frag__confirm">Confirm healthy</span>
+                  <span class="lbl">Healthy memory: 6 recordings · new alert line set</span>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Needs no sensor on the machine</h3>
+          <p>Any Android phone or iPhone with a browser records and scores the sound.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-corner" style="--ax:32px;--ay:40px">
+              <div class="ui ui-panel frag mm" role="img" aria-label="Hardware to start: none; the phone already in the shop">
+                <div class="ui-head"><span class="ui-title">What you need</span></div>
+                <div class="frag__body frag__cost">
+                  <span>Sensor or gateway</span><strong>None</strong>
+                  <span>Phone with a browser</span><strong>1</strong>
+                  <span>Healthy clips per machine</span><strong>3–5</strong>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <a class="link" href="https://github.com/shreyas974/machinemitra">Read the code on GitHub</a>
+          <div class="faq__marks">
+            <span class="ic-tile"><img class="ic ic-40" src="assets/icons/chrome.svg" alt="Chrome" width="40" height="40"></span>
+            <span class="ic-tile"><img class="ic ic-40 ic-land" src="assets/icons/android.svg" alt="Android" width="40" height="23"></span>
+            <span class="ic-tile"><img class="ic ic-40" src="assets/icons/safari.svg" alt="Safari" width="40" height="40"></span>
+            <span class="ic-tile"><img class="ic ic-40 ic-ink" src="assets/icons/apple.svg" alt="iPhone" width="33" height="40"></span>
+          </div>
+          <p>Works in Chrome on Android and in Safari on iPhone.</p>
+          <div class="frame frame--lit faq__tips">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:28px;--ay-sm:20px">
+              <div class="ui ui-panel frag mm" role="img" aria-label="The app's recording tips: same spot as enrollment, 20 to 30 cm away, phone held still for 10 seconds">
+                <div class="ui-head"><span class="ui-title">Recording tips</span></div>
+                <div class="frag__body">
+                  <div class="frag__row"><span>Same spot as enrollment</span><span class="frag__sw is-on"></span></div>
+                  <div class="frag__row"><span>20 to 30 cm from the machine</span><span class="frag__sw is-on"></span></div>
+                  <div class="frag__row"><span>Phone held still for 10 s</span><span class="frag__sw is-on"></span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Which machines does it suit?</h3><p>Fans, motors, pumps, compressors and lathes: machines with a steady running sound.</p></div>
+          <div class="faq__item"><h3>How many recordings does it need?</h3><p>3 to 5 clips of 10 seconds; confirmed healthy checks are added.</p></div>
+          <div class="faq__item"><h3>Are my recordings uploaded?</h3><p>No. They are scored in the phone's browser; only the numbers stay on the phone.</p></div>
+          <div class="faq__item"><h3>Does it predict when a machine will fail?</h3><p>No. It warns that the sound changed and says what to check.</p></div>
+          <div class="faq__item"><h3>Has it been tested on factory faults?</h3><p>On the DCASE 2025 benchmark. Pithampur workshop trials come next.</p></div>
+        </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Check your first machine today</h2>
+        <p>Free in the browser on Android and iPhone. No account needed.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="app/">Open the app<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>MachineMitra</a>
+          <p class="footer__lede">Sound checks for workshop machines.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Machines</h3><ul><li><a href="#app">Machine list</a></li><li><a href="#how">Setup</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Detection</h3><ul><li><a href="#idea">Healthy sound</a></li><li><a href="#detect">Detectors</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#features">Tickets</a></li><li><a href="#faq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="https://github.com/shreyas974/machinemitra">Source code</a></li><li><a href="https://github.com/shreyas974/machinemitra/blob/main/docs/impact_case.md">Impact case</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 MachineMitra</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="app/">Open the app</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

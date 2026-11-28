@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+demo_audio/
+web/.taste-skill/
+web/shots/
+web/tiles/
+web/assets/photos/
+web/assets/layout/img/
+*.mp3
