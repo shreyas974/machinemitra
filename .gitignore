@@ -21,3 +21,4 @@ firestore-debug.log
 .vercel
 .env*
 data/encoder/mels.npy
+.taste-skill/
