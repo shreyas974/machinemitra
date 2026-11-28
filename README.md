@@ -79,7 +79,7 @@ rule-based writer is used, so it works fully offline.
 | Browser vs Python | Identical log-mel features to 3 decimals; scores within 0.01 | [web/app/test/parity.mjs](web/app/test/parity.mjs) |
 | Speed in the app's JavaScript (laptop CPU) | Learning a machine about 65 ms; scoring a 10-second clip about 40 ms | same |
 | Ticket agent, 15 scenarios × 2 languages | **30/30** pass the guardrails, correct script for Hindi | [docs/results_agent.md](docs/results_agent.md) |
-| Firestore security rules, emulator tests | **18/18** behave as expected: only a verified owner reads or writes; bad fields refused | [docs/results_rules.md](docs/results_rules.md) |
+| Firestore security rules, emulator tests | **19/19** behave as expected: only a verified owner reads or writes; bad fields refused | [docs/results_rules.md](docs/results_rules.md) |
 | Cloud copy of a model (half floats) | A check scores within **0.01** of the device copy | [web/src/core/test/codec.test.ts](web/src/core/test/codec.test.ts) |
 | How much healthy sound it needs | Accuracy on subtle DCASE faults grows with more healthy clips | [docs/results_curve.md](docs/results_curve.md), [docs/results_fewshot.md](docs/results_fewshot.md) |
 
@@ -96,7 +96,7 @@ Baseline figures: Table 1 of the DCASE 2025 Task 2 paper ([arXiv:2506.10097](htt
 - **Accounts:** Firebase Authentication (Google, email and password, email link). Email accounts sync only after the
   address is verified; passwords need 8+ characters with a lowercase letter and a number (enforced by the server).
 - **Data:** Cloud Firestore in Mumbai under `users/{uid}`, with rules that admit only that verified account and check
-  every field ([firebase/firestore.rules](firebase/firestore.rules), 18 emulator tests). Recordings never leave the phone.
+  every field ([firebase/firestore.rules](firebase/firestore.rules), 19 emulator tests). Recordings never leave the phone.
 - **Web:** Vercel, HTTPS only (HSTS), a strict Content Security Policy with hashed inline scripts, no framing,
   `nosniff`, a permissions policy that allows only the microphone, self-hosted fonts, no trackers ([vercel.json](vercel.json)).
 - **API:** `/api/ticket` verifies each Firebase ID token against Google's keys, limits requests per account and per

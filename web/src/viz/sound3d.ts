@@ -134,7 +134,10 @@ export function mountSound3D(el: HTMLElement, o: Sound3DOptions): Sound3D {
     const w = el.clientWidth, h = el.clientHeight, v = new Vector3();
     for (const p of pins) {
       v.copy(p.at()).applyMatrix4(group.matrixWorld).project(camera);
-      p.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -50%)`;
+      // keep every label inside the view: half its width from the left and right edges
+      const half = p.el.offsetWidth / 2 + 6;
+      const x = Math.max(half, Math.min(w - half, ((v.x + 1) / 2) * w)), y = Math.max(14, Math.min(h - 14, ((1 - v.y) / 2) * h));
+      p.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     }
   };
 

@@ -17,7 +17,7 @@ BOXES = {
     "agent":  (6.15, 3.35, "Ticket agent\nrules + guardrails\nEnglish / Hindi", "#ffffff"),
     "ui":     (8.95, 3.35, "Result and ticket\ncharts · voice note\nshare · confirm healthy", "#ffffff"),
     "auth":   (0.55, 1.05, "Firebase Auth\nGoogle · email · email link\nverified before sync", "#fff7e6"),
-    "fs":     (3.35, 1.05, "Firestore, Mumbai\nusers/{uid}/… only\nrules: 18/18 tests", "#fff7e6"),
+    "fs":     (3.35, 1.05, "Firestore, Mumbai\nusers/{uid}/… only\nrules: 19/19 tests", "#fff7e6"),
     "api":    (6.15, 1.05, "Vercel edge + API\nfirewall · CSP · HSTS\n/api/ticket: token, limits", "#eef4ff"),
     "llm":    (8.95, 1.05, "LLM (optional)\nGemini or OpenAI\nsame guardrails", "#eef4ff"),
 }

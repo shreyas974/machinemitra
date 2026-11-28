@@ -9,15 +9,22 @@ if (signin && hasSessionHint()) { signin.textContent = 'My account'; signin.href
 interface Clip { spec: string; dev: number[]; ratio: number; pattern: number; band: number; mark: string }
 interface Demo { nBands: number; nFrames: number; ok: Clip; fault: Clip }
 
-const host = document.getElementById('site3d');
-if (host) {
+// The design kit lays out its frames after load and may replace nodes, so the view is looked up again then, and
+// once more a moment later if it has not mounted.
+function watch() {
+  const host = document.getElementById('site3d');
+  if (!host || host.dataset.mounted) return;
   const io = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    try { await mountDemo(host); } catch (err) { console.warn('3D view unavailable', err); }
+    if (!host.isConnected) return watch();
+    host.dataset.mounted = '1';
+    try { await mountDemo(host); } catch (err) { delete host.dataset.mounted; console.warn('3D view unavailable', err); }
   }, { rootMargin: '400px' });
   io.observe(host);
 }
+if (document.readyState === 'complete') watch(); else addEventListener('load', watch, { once: true });
+setTimeout(watch, 3000);
 
 async function mountDemo(el: HTMLElement) {
   const [{ mountSound3D, webglAvailable }, demo] = await Promise.all([
