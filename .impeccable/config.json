@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-11-28T11:44:00.690Z",
+        "reason": "comes from unused design-kit ground classes in assets/backgrounds; no halo class is used on the page"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-11-28T11:44:00.699Z",
+        "reason": "comes from unused design-kit ground classes in assets/backgrounds/backgrounds.css; no striped ground is used on the page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-11-28T11:44:11.342Z",
+        "reason": "all 24 hits checked: kit panels/frames/hero window cut the product screen at their edge by design (design-taste cards.md), header bars centre text in 40-48px with 12-16px side padding, the app frame's panes are its columns, sections inset by the .wrap gutter; screenshots at 1440/820/390 show no flush text"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-11-28T11:44:11.347Z",
+        "reason": "only source is the unused design-kit rule .ly-live in assets/layout/layout.css; no .ly-live element exists on the page"
+      }
+    ]
+  }
+}
