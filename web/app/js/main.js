@@ -160,9 +160,9 @@ async function vMachines() {
   view.innerHTML = `
     <div class="page-head"><div class="row row--between"><h1>Machines</h1><a class="btn btn--primary" href="#/add">${icon.plus}Add a machine</a></div><p class="muted">Checks run on this phone. Nothing is uploaded.</p></div>
     <div class="tiles">
-      <div class="tile"><b>${machines.length}</b><span>machines</span></div>
-      <div class="tile ${alerts7 ? 'tile--alert' : ''}"><b>${alerts7}</b><span>alerts in 7 days</span></div>
-      <div class="tile"><b>${today}</b><span>checks today</span></div>
+      <div class="tile"><b>${machines.length}</b><span>${machines.length === 1 ? 'machine' : 'machines'}</span></div>
+      <div class="tile ${alerts7 ? 'tile--alert' : ''}"><b>${alerts7}</b><span>${alerts7 === 1 ? 'alert' : 'alerts'} in 7 days</span></div>
+      <div class="tile"><b>${today}</b><span>${today === 1 ? 'check' : 'checks'} today</span></div>
     </div>
     <div class="mlist">${rows.map(({ m, checks, last }) => `
       <a class="mcard" href="#/machine/${m.id}">
@@ -223,8 +223,8 @@ async function vMachine(id) {
       <a class="btn btn--primary btn--lg btn--block" href="#/check/${m.id}">${icon.mic}Check now</a>
       <div class="stats">
         <div class="stat"><b>${last ? `${last.ratio.toFixed(2)}×` : '—'}</b><span>last check</span></div>
-        <div class="stat"><b>${m.model.nClips}</b><span>healthy clips</span></div>
-        <div class="stat"><b>${checks.length}</b><span>checks</span></div>
+        <div class="stat"><b>${m.model.nClips}</b><span>healthy ${m.model.nClips === 1 ? 'clip' : 'clips'}</span></div>
+        <div class="stat"><b>${checks.length}</b><span>${checks.length === 1 ? 'check' : 'checks'}</span></div>
       </div>
       ${checks.length ? `<section class="card"><div class="card__head"><h2>Score against the alert line</h2><span class="note">1.0 = alert line</span></div>${trendChart(checks)}</section>` : '<section class="card"><h2>No checks yet</h2><p class="muted">Record 10 seconds from the same spot as before to see how it sounds today.</p></section>'}
       ${checks.length ? `<section class="card"><div class="card__head"><h2>History</h2></div><ul class="hist">${[...checks].reverse().slice(0, 12).map((c) => `<li><a href="#/result/${c.id}"><span>${when(c.ts)}${c.source === 'sample' ? ' <span class="sample-tag">sample sound</span>' : ''}</span><span class="mono">${c.ratio.toFixed(2)}×</span>${chip(c.status)}</a></li>`).join('')}</ul></section>` : ''}
