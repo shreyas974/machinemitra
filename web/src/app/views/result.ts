@@ -35,12 +35,13 @@ export async function vResult(id: string) {
         <div class="gauge__lbl" aria-hidden="true"><span>0</span><span>alert line 1.0</span><span>2.0+</span></div>
       </section>
       <div class="grid2">
-        <section class="card"><div class="card__head"><h2>Two detectors</h2></div>
+        <section class="card"><div class="card__head"><h2>${c.neuralRatio !== undefined ? 'Three detectors' : 'Two detectors'}</h2></div>
           <div class="det">
+            ${c.neuralRatio !== undefined ? detRow('Neural encoder', c.neuralRatio, true) : ''}
             ${detRow('Pattern detector', c.patternRatio)}
             ${detRow('Band detector', c.bandRatio)}
           </div>
-          <p class="note" style="margin-top:12px">Either detector over its line raises the alert. The line is the highest score its own healthy clips reached.</p>
+          <p class="note" style="margin-top:12px">${c.neuralRatio !== undefined ? 'The neural encoder, a network trained on 5,000 machine recordings and running on this phone, decides. The pattern and band detectors show what changed.' : 'Either detector over its line raises the alert.'} Each line is set from this machine's own healthy clips.</p>
         </section>
         <section class="card"><div class="card__head"><h2>What changed</h2></div>
           ${bandChart(c.explanation, chartWidth(true))}
@@ -62,7 +63,7 @@ export async function vResult(id: string) {
   if (c.spec) void mount3d(c);
 }
 
-const detRow = (name: string, r: number) => `<div class="det__row"><span>${name}</span><span class="det__bar"><b class="${r > 1 ? 'is-over' : ''}" style="--w:${Math.min(100, r * 50)}%"></b><s></s></span><span class="mono">${r.toFixed(2)}×</span></div>`;
+const detRow = (name: string, r: number, ai = false) => `<div class="det__row"><span>${name}${ai ? ' <span class="ai-tag">AI</span>' : ''}</span><span class="det__bar"><b class="${r > 1 ? 'is-over' : ''}" style="--w:${Math.min(100, r * 50)}%"></b><s></s></span><span class="mono">${r.toFixed(2)}×</span></div>`;
 
 async function mount3d(c: Check) {
   const host = document.getElementById('s3d');

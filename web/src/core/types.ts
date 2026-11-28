@@ -1,3 +1,5 @@
+import type { NeuralModel } from './neural';
+
 // Shared types of the detector, the ticket agent and the stored records. The core modules are pure: no DOM,
 // so the browser, Node tests and the Vercel API all run the same code.
 
@@ -30,6 +32,7 @@ export interface Model {
   explainMean: number[];
   explainStd: number[];
   explainLevel: number;
+  neural?: NeuralModel;   // the trained encoder's healthy memory, when the clips have embeddings
 }
 
 export interface Score {
@@ -37,6 +40,7 @@ export interface Score {
   band: number;
   patternRatio: number;
   bandRatio: number;
+  neuralRatio?: number;
   ratio: number;
 }
 

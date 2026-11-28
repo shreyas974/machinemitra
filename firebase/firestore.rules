@@ -40,7 +40,7 @@ service cloud.firestore {
 
     function model(d, mid) {
       return d.keys().hasOnly(['machineId', 'version', 'nClips', 'seed', 'mean', 'std', 'dim', 'count', 'memory', 'bandMean', 'bandStd',
-                               'tPattern', 'tBand', 'enrollScores', 'explainMean', 'explainStd', 'explainLevel', 'updatedAt'])
+                               'tPattern', 'tBand', 'enrollScores', 'explainMean', 'explainStd', 'explainLevel', 'neural', 'updatedAt'])
         && d.machineId == mid && d.version == 1
         && d.dim == 320 && d.count is int && d.count > 0 && d.count <= 1400
         && d.memory is bytes && d.memory.size() == d.count * 640
@@ -48,13 +48,16 @@ service cloud.firestore {
         && nums(d.explainMean, 16) && nums(d.explainStd, 16)
         && d.enrollScores is list && d.enrollScores.size() <= 500
         && d.nClips is int && d.tPattern is number && d.tBand is number && d.explainLevel is number
+        && (!('neural' in d) || (d.neural is map && d.neural.keys().hasOnly(['version', 'dim', 'threshold', 'memory'])
+            && d.neural.dim == 128 && d.neural.threshold is number && d.neural.memory is list && d.neural.memory.size() <= 128 * 500))
         && stamp(d);
     }
 
     function check(d) {
-      return d.keys().hasOnly(['machineId', 'ts', 'ratio', 'patternRatio', 'bandRatio', 'status', 'explanation', 'source', 'confirmed', 'spec', 'bandZ', 'updatedAt', 'device'])
+      return d.keys().hasOnly(['machineId', 'ts', 'ratio', 'patternRatio', 'bandRatio', 'neuralRatio', 'status', 'explanation', 'source', 'confirmed', 'spec', 'bandZ', 'updatedAt', 'device'])
         && key(d.machineId) && d.ts is int
         && d.ratio is number && d.patternRatio is number && d.bandRatio is number
+        && (!('neuralRatio' in d) || d.neuralRatio is number)
         && d.status in ['healthy', 'watch', 'alert'] && d.source in ['mic', 'upload', 'sample']
         && d.explanation is map && d.explanation.keys().hasOnly(['changes', 'overallDb', 'delta', 'spread'])
         && (!('spec' in d) || (d.spec is bytes && d.spec.size() <= 8192))

@@ -16,9 +16,10 @@ import { vForm, vMachine } from './views/machine';
 import { learnNow, vRecord } from './views/record';
 import { disposeResult, vResult } from './views/result';
 import { vSettings, vTickets } from './views/lists';
+import { vAsk } from './views/ask';
 
 // ---------------------------------------------------------------- routing
-type Route = [RegExp, (id: string) => Promise<void> | void, 'machines' | 'tickets' | 'settings', boolean];
+type Route = [RegExp, (id: string) => Promise<void> | void, 'machines' | 'tickets' | 'ask' | 'settings', boolean];
 const routes: Route[] = [
   [/^#\/?$/, () => vMachines(), 'machines', true],
   [/^#\/add$/, () => vForm(), 'machines', false],
@@ -28,6 +29,7 @@ const routes: Route[] = [
   [/^#\/check\/([\w-]+)$/, (id) => vRecord(id, 'check'), 'machines', false],
   [/^#\/result\/([\w-]+)$/, (id) => vResult(id), 'machines', false],
   [/^#\/tickets$/, () => vTickets(), 'tickets', true],
+  [/^#\/ask$/, () => vAsk(), 'ask', false],
   [/^#\/settings$/, () => vSettings(), 'settings', true],
 ];
 const routeOf = (h: string) => routes.find(([re]) => re.test(h)) || routes[0];
@@ -152,7 +154,7 @@ ctx.view.addEventListener('click', async (e) => {
     const m = c && await ctx.repo.machine(c.machineId);
     if (!c || !m || !c.f) return;
     await withBusy('Adding it to the healthy memory…', async () => {
-      await ctx.repo.addClip(m.id, c.f!, `confirmed:${c.id}`);
+      await ctx.repo.addClip(m.id, c.f!, `confirmed:${c.id}`, c.emb);
       await ctx.repo.saveCheck({ ...c, status: 'healthy', confirmed: true });
       const r = await relearn(m);
       toast(`Added to its healthy memory: now ${r.n} clips`);

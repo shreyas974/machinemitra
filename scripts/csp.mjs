@@ -20,7 +20,7 @@ const vj = JSON.parse(fs.readFileSync(vjPath, 'utf8'));
 const csp = vj.headers[0].headers.find((h) => h.key === 'Content-Security-Policy');
 const missing = [...hashes].filter((h) => !csp.value.includes(h));
 if (process.argv.includes('--write')) {
-  csp.value = csp.value.replace(/script-src [^;]*/, `script-src 'self' ${[...hashes].sort().join(' ')} https://apis.google.com`);
+  csp.value = csp.value.replace(/script-src [^;]*/, `script-src 'self' 'wasm-unsafe-eval' ${[...hashes].sort().join(' ')} https://apis.google.com`);
   fs.writeFileSync(vjPath, JSON.stringify(vj, null, 2) + '\n');
   console.log(`csp: ${hashes.size} inline script hashes written to vercel.json`);
 } else if (missing.length) {

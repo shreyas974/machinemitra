@@ -1,10 +1,9 @@
 // Recording: the same screen learns a machine (enroll) and checks it (check).
 
 import { checkClip } from '../../core/dsp';
-import { features } from '../../core/model';
 import { fanSound } from '../../core/synth';
 import type { Source } from '../../core/types';
-import { relearn, runCheck } from '../analysis';
+import { addHealthyClip, relearn, runCheck } from '../analysis';
 import { Recorder, decodeFile } from '../recorder';
 import type { Machine } from '../repo';
 import { ctx, go } from '../state';
@@ -98,7 +97,7 @@ export async function vRecord(id: string, mode: 'enroll' | 'check') {
       const c = await runCheck(m, y, source);
       return go(`#/result/${c.id}`);
     }
-    await ctx.repo.addClip(m.id, features(y), source);
+    await addHealthyClip(m.id, y, source);
     if (enrolled) {
       const r = await relearn(m as Machine);
       toast(`Added. Learned again from ${r.n} healthy clips.`);

@@ -6,25 +6,46 @@ import { hasSessionHint } from '../shared/session';
 const signin = document.querySelector<HTMLAnchorElement>('[data-signin]');
 if (signin && hasSessionHint()) { signin.textContent = 'My account'; signin.href = '/app/#/settings'; }
 
-interface Clip { spec: string; dev: number[]; ratio: number; pattern: number; band: number; mark: string }
+interface Clip { spec: string; dev: number[]; ratio: number; pattern: number; band: number; neural?: number; mark: string }
 interface Demo { nBands: number; nFrames: number; ok: Clip; fault: Clip }
 
-// The design kit lays out its frames after load and may replace nodes, so the view is looked up again then, and
+// The design kit lays out its frames after load and may replace nodes, so each view is looked up again then, and
 // once more a moment later if it has not mounted.
-function watch() {
-  const host = document.getElementById('site3d');
+function watch(id: string, mount: (el: HTMLElement) => Promise<void>) {
+  const host = document.getElementById(id);
   if (!host || host.dataset.mounted) return;
   const io = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    if (!host.isConnected) return watch();
+    if (!host.isConnected) return watch(id, mount);
     host.dataset.mounted = '1';
-    try { await mountDemo(host); } catch (err) { delete host.dataset.mounted; console.warn('3D view unavailable', err); }
+    try { await mount(host); } catch (err) { delete host.dataset.mounted; console.warn('3D view unavailable', err); }
   }, { rootMargin: '400px' });
   io.observe(host);
 }
-if (document.readyState === 'complete') watch(); else addEventListener('load', watch, { once: true });
-setTimeout(watch, 3000);
+const views: [string, (el: HTMLElement) => Promise<void>][] = [['site3d', (el) => mountDemo(el)], ['space3d', (el) => mountSpace3d(el)]];
+const watchAll = () => views.forEach(([id, m]) => watch(id, m));
+if (document.readyState === 'complete') watchAll(); else addEventListener('load', watchAll, { once: true });
+setTimeout(watchAll, 3000);
+
+/** What the trained encoder sees: real DCASE recordings at their real distance from the healthy memory. */
+async function mountSpace3d(el: HTMLElement) {
+  const [{ mountSpace }, { webglAvailable }, data] = await Promise.all([
+    import('../viz/space3d'), import('../viz/sound3d'),
+    fetch('/sound/embedding-space.json').then((r) => r.json() as Promise<Record<string, import('../viz/space3d').Space>>),
+  ]);
+  if (!webglAvailable()) return;
+  const view = mountSpace(el);
+  const chip = document.getElementById('ai-auc')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-space]')];
+  const show = (k: string) => {
+    view.show(data[k]);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.space === k)));
+    chip.innerHTML = `<i></i>AUC ${data[k].auc.toFixed(1)}%`;
+  };
+  show('valve');
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.space!)));
+}
 
 async function mountDemo(el: HTMLElement) {
   const [{ mountSound3D, webglAvailable }, demo] = await Promise.all([
@@ -46,7 +67,7 @@ async function mountDemo(el: HTMLElement) {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s3d === k)));
     chip.className = `chip ${k === 'fault' ? 'chip--bad' : ''}`;
     chip.innerHTML = `<i></i>${k === 'fault' ? 'Alert' : 'Healthy'}`;
-    ratio.textContent = `${c.ratio.toFixed(2)}×`;
+    ratio.textContent = `${(c.neural ?? c.ratio).toFixed(2)}×`;
     ratio.classList.toggle('is-bad', k === 'fault');
     pat.textContent = `${c.pattern.toFixed(2)}×`;
     band.textContent = `${c.band.toFixed(2)}×`;

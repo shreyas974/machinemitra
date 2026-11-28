@@ -1,0 +1,7 @@
+{
+ "file": "encoder.onnx",
+ "bytes": 2745625,
+ "inputs": "mel (1, frames, 128) dB, clip mean removed",
+ "outputs": "embedding (1, 128), unit length",
+ "max_abs_diff_vs_torch": 1.6391277313232422e-07
+}

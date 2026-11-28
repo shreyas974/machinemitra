@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "machine-health app for workshops",
+ "primary": "Open the app",
+ "rounds": 3,
+ "start": "2026-11-28T16:10:13.276Z",
+ "by": "gate.mjs --start"
+}

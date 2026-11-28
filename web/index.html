@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MachineMitra: sound checks for workshop machines</title>
-<meta name="description" content="A phone app that learns each machine's healthy sound and warns small factories when it changes, with a ticket in Hindi or English for the fitter.">
+<meta name="description" content="An AI phone app for small factories: a neural network trained on 5,000 machine recordings learns each machine's healthy sound, warns when it changes, and an AI copilot tells the fitter what to check in Hindi or English.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MachineMitra: sound checks for workshop machines">
 <meta property="og:description" content="Record a machine running well for 30 seconds; MachineMitra warns you when its sound changes.">
@@ -217,6 +217,25 @@
   #trust .facts { display: grid; gap: var(--s-3); margin: var(--s-5) 0; padding: 0; list-style: none; }
   #trust .facts li { padding-top: var(--s-3); border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); }
   #features .dg { position: absolute; inset: 0; }
+
+  /* the AI section: the encoder's space in 3D */
+  .aiw { width: 100%; --fx-bg: #ffffff; --fx-ink: #232323; --fx-muted: #5c5c5c; color: #232323; }
+  .aiw__body { padding: 14px 16px 16px; display: grid; gap: 12px; }
+  .aiw .seg { display: inline-flex; justify-self: start; padding: 3px; border-radius: 99px; background: var(--u-fill-2); }
+  .aiw .seg button { border: 0; background: transparent; border-radius: 99px; padding: 0 14px; min-height: 34px; font: 500 13px var(--font-text); color: var(--u-muted); cursor: pointer; }
+  .aiw .seg button[aria-pressed="true"] { background: #fff; color: var(--u-ink); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+  .space3d { position: relative; height: 320px; border-radius: 10px; background: radial-gradient(110% 90% at 50% 40%, #fbfcfb, #e9eee9); overflow: hidden; touch-action: pan-y; cursor: grab; }
+  .space3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .aiw__key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: var(--u-muted); }
+  .aiw__key span { display: inline-flex; align-items: center; gap: 6px; }
+  .aiw__key i { width: 9px; height: 9px; border-radius: 50%; } .aiw__key .k0 { background: #2fbf71; } .aiw__key .k1 { background: #9aa29b; } .aiw__key .k2 { background: #e5484d; } .aiw__key .ks { border: 1.5px solid #2fbf71; background: rgba(47,191,113,.15); }
+  #ai .frame { aspect-ratio: 1 / 1; max-height: 640px; }
+  #ai .facts { display: grid; gap: var(--s-3); margin: var(--s-5) 0; padding: 0; list-style: none; }
+  #ai .facts li { padding-top: var(--s-3); border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); }
+  @media (max-width: 1023px) { #ai .wrap > .span-5 { grid-column: 1 / -1; } #ai .frame { grid-column: 1 / -1; aspect-ratio: auto; height: 560px; margin-top: var(--s-6); } }
+  @media (max-width: 639px) { .space3d { height: 260px; } #ai .frame { height: 500px; } }
+  .frag__q { justify-self: end; background: #232323; color: #fff; border-radius: 14px 14px 4px 14px; padding: 8px 12px; max-width: 85%; }
+  .frag__a { background: var(--u-fill-2); border-radius: 14px 14px 14px 4px; padding: 10px 12px; line-height: 1.45; }
   /* the nav keeps its links on one line: the Sign in link steps back on narrower screens (it stays in the footer) */
   @media (max-width: 1199px) { .nav__actions > .nav__link { display: none; } }
   /* cross-page transitions between the site, the sign-in page and the app */
@@ -240,7 +259,7 @@
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>MachineMitra</a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#how">Setup</a></div>
+      <div class="nav__item"><a class="nav__link" href="#ai">AI model</a></div>
       <div class="nav__item"><a class="nav__link" href="#detect">Detection</a></div>
       <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
       <div class="nav__item"><a class="nav__link" href="#trust">Security</a></div>
@@ -260,9 +279,9 @@
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
-        <a class="pill" href="#how"><span>Free in the browser</span><span class="muted">No sensor to buy</span></a>
+        <a class="pill" href="#ai"><span>AI sound model on your phone</span><span class="muted">No sensor to buy</span></a>
         <h1 id="hero-h">Sound checks for workshop machines</h1>
-        <p class="hero__lead">Record a machine running well for 30 seconds. MachineMitra learns that sound, warns you when it changes and writes the fitter a ticket in Hindi or English.</p>
+        <p class="hero__lead">Record a machine running well for 30 seconds. MachineMitra's neural network learns that sound, warns you when it changes, and its AI copilot tells the fitter what to check in Hindi or English.</p>
         <div class="btn-row"><a class="btn btn--primary" href="/app/">Open the app<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#how">See the 3 steps</a></div>
       </div>
       <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="11" role="img" aria-label="MachineMitra checking Fan 1: the sound is 1.45 times over its alert line and a Hindi ticket lists what to check">
@@ -399,13 +418,40 @@
     </div>
   </section>
 
+  <section class="section" id="ai" aria-labelledby="ai-h">
+    <div class="wrap grid">
+        <div class="span-5">
+          <h2 id="ai-h">A neural network trained on 5,000 machine recordings</h2>
+          <p class="t-lead">MachineMitra's sound encoder turns 10 seconds of sound into 128 numbers. A machine's healthy recordings sit close together; when its sound changes, the point moves away. It learned what change sounds like from healthy clips and four synthetic faults.</p>
+          <ul class="facts">
+            <li>62.6% on the DCASE 2025 benchmark; the official baselines score 56.3% and 56.9%</li>
+            <li>Learns a new machine from 5 healthy clips: 62.7% AUC, against 52.7% for statistics alone</li>
+            <li>685,000 parameters in 2.75 MB, running on the phone with WebAssembly</li>
+          </ul>
+          <a class="link" href="https://github.com/shreyas974/machinemitra/blob/main/docs/results_encoder.md">Read how it was trained</a>
+        </div>
+        <div class="frame frame--lit span-6 start-7 ai__frame">
+          <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:560px;--ax:max(24px, 50% - 280px);--ay:40px;--ay-sm:24px">
+            <div class="ui ui-panel mm aiw">
+              <div class="ui-head"><span class="ui-title">What the encoder sees · DCASE 2025</span><span class="ui-spacer"></span><span class="chip" id="ai-auc"><i></i>AUC 89.6%</span></div>
+              <div class="aiw__body">
+                <div class="seg" role="group" aria-label="Machine type"><button type="button" data-space="valve" aria-pressed="true">Valve</button><button type="button" data-space="gearbox" aria-pressed="false">Gearbox</button><button type="button" data-space="fan" aria-pressed="false">Fan</button></div>
+                <div class="space3d" id="space3d" role="img" aria-label="Recordings of one machine type as points in the encoder's space: healthy recordings form a green core inside a translucent alert-line shell, and faulty recordings sit outside it in red, each at its real distance from the healthy memory."></div>
+                <div class="aiw__key" aria-hidden="true"><span><i class="k0"></i>Healthy memory</span><span><i class="k1"></i>New healthy</span><span><i class="k2"></i>Faulty</span><span><i class="ks"></i>Alert line</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+    </div>
+  </section>
+
   <section class="section ground-inverse g2m" id="detect" aria-labelledby="detect-h">
     <div class="wrap grid">
         <div class="span-5">
-          <h2 id="detect-h">Two detectors in one sound model</h2>
-          <p class="t-lead">A pattern detector compares short slices of sound with the machine's healthy memory. A band detector watches 64 frequency bands for a new tone. Either one can raise the alert.</p>
+          <h2 id="detect-h">Every alert explained</h2>
+          <p class="t-lead">The neural encoder decides. A pattern detector and a band detector then show what changed: here, a new tone at 3.1 to 4.2 kHz, the kind a worn bearing makes.</p>
           <ul class="facts">
-            <li>57.8% on the DCASE 2025 machine-sound benchmark; its two baselines score 56.3% and 56.9%</li>
+            <li>A 3D picture of every check: frequency, time and level</li>
             <li>No recordings of failures needed</li>
             <li>Loudness is removed, so a phone held closer is not a fault</li>
           </ul>
@@ -420,7 +466,7 @@
                 <div class="s3d" id="site3d" role="img" aria-label="The sample fan's sound as a 3D surface: frequency across, ten seconds of time back to front, level up. With the bearing fault a new ridge rises at 3.1 to 4.2 kHz and turns red.">
                   <div class="s3d__still" aria-hidden="true"><i style="height:38%"></i><i style="height:14%"></i><i style="height:8%"></i><i style="height:6%"></i><i style="height:4%"></i><i style="height:10%"></i><i style="height:12%"></i><i style="height:30%"></i><i style="height:26%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:8%"></i><i style="height:12%"></i><i style="height:12%"></i><i style="height:9%"></i><i style="height:7%"></i></div>
                 </div>
-                <div class="s3dw__read" aria-live="polite"><span><span class="lbl">Score</span><strong class="mono" id="s3d-ratio">0.89×</strong></span><span><span class="lbl">Pattern</span><b class="mono" id="s3d-p">0.62×</b></span><span><span class="lbl">Band</span><b class="mono" id="s3d-b">0.89×</b></span></div>
+                <div class="s3dw__read" aria-live="polite"><span><span class="lbl">Neural · AI</span><strong class="mono" id="s3d-ratio">0.03×</strong></span><span><span class="lbl">Pattern</span><b class="mono" id="s3d-p">0.62×</b></span><span><span class="lbl">Band</span><b class="mono" id="s3d-b">0.89×</b></span></div>
               </div>
             </div>
           </div></div>
@@ -437,16 +483,16 @@
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6">
-            <h3>Keeps recordings on the phone</h3>
-            <p>Checks run in the phone's browser. The audio never leaves the device, even with sync on.</p>
+            <h3>Answers questions as an AI copilot</h3>
+            <p>Ask in Hindi or English; it answers from your own checks and tickets only.</p>
             <div class="panel">
-              <div class="stage"><div class="at-right" style="--ax:32px;--ay:48px">
-                <div class="ui ui-panel frag mm" role="img" aria-label="Settings: checks run on this phone, recordings are never uploaded, only scores and tickets sync to your account">
-                  <div class="ui-head"><span class="ui-title">Settings</span></div>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:36px;--ay-sm:20px">
+                <div class="ui ui-panel frag mm" role="img" aria-label="The AI copilot answering which machine needs attention first, from the measured scores">
+                  <div class="ui-head"><span class="ui-title">Ask MachineMitra</span><span class="ui-spacer"></span><span class="chip"><i></i>AI</span></div>
                   <div class="frag__body">
-                    <div class="frag__row"><span>Where checks run</span><b>This phone</b></div>
-                    <div class="frag__row"><span>Recordings uploaded</span><b>Never</b></div>
-                    <div class="frag__row"><span>Synced to your account</span><b>Scores, tickets</b></div>
+                    <span class="frag__q">Which machine needs attention first?</span>
+                    <span class="frag__a">Fan 1: its last check was 1.45 times the alert line, with 3.1–4.2 kHz louder by 12.1 dB. Check bearing temperature and lubrication first.</span>
+                    <span class="lbl">Checked against your measured numbers</span>
                   </div>
                 </div>
               </div></div>
@@ -548,7 +594,7 @@
           <div class="faq__item"><h3>Are my recordings uploaded?</h3><p>No. Sound is scored on the phone; only scores and tickets sync.</p></div>
           <div class="faq__item"><h3>Which machines does it suit?</h3><p>Fans, motors, pumps, compressors and lathes: machines with a steady sound.</p></div>
           <div class="faq__item"><h3>Does it predict when a machine will fail?</h3><p>No. It warns that the sound changed and says what to check.</p></div>
-          <div class="faq__item"><h3>Has it been tested on factory faults?</h3><p>On the DCASE 2025 benchmark. Pithampur workshop trials come next.</p></div>
+          <div class="faq__item"><h3>Where is the AI in it?</h3><p>A neural network trained on 5,000 machine recordings scores every check on your phone, and an AI copilot answers questions.</p></div>
         </div>
     </div>
   </section>
@@ -570,7 +616,7 @@
           <p class="footer__lede">Sound checks for workshop machines.</p>
         </div>
         <div class="span-2 footer__col"><h3>Machines</h3><ul><li><a href="#app">Machine list</a></li><li><a href="#how">Setup</a></li><li><a href="/signin/">Sign in</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Detection</h3><ul><li><a href="#idea">Healthy sound</a></li><li><a href="#detect">Detectors</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Detection</h3><ul><li><a href="#ai">AI model</a></li><li><a href="#detect">Detectors</a></li><li><a href="#idea">Healthy sound</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#features">Tickets and sync</a></li><li><a href="#trust">Security</a></li><li><a href="#faq">Questions</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="/media/MachineMitra-demo.mp4">Demo video</a></li><li><a href="/media/MachineMitra-Build2036.pdf">Pitch deck</a></li><li><a href="https://github.com/shreyas974/machinemitra">Source code</a></li><li><a href="https://github.com/shreyas974/machinemitra/blob/main/docs/impact_case.md">Impact case</a></li><li><a href="/security.html">Security</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul></div>
       </div>

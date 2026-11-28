@@ -18,13 +18,17 @@ export function llmConfig(): LlmConfig | null {
   return null;
 }
 
-export async function complete(cfg: LlmConfig, prompt: string): Promise<string> {
-  const signal = AbortSignal.timeout(12_000);
+/** The ticket writer's call. */
+export const complete = (cfg: LlmConfig, prompt: string) => completeWith(cfg, SYSTEM, prompt);
+
+/** One JSON-mode call to the configured model with a system prompt. */
+export async function completeWith(cfg: LlmConfig, system: string, prompt: string): Promise<string> {
+  const signal = AbortSignal.timeout(15_000);
   if (cfg.provider === 'gemini') {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, {
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': cfg.key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } }),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } }),
     });
     if (!r.ok) throw new Error(`gemini ${r.status}`);
     const j = await r.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
@@ -34,7 +38,7 @@ export async function complete(cfg: LlmConfig, prompt: string): Promise<string> 
   const r = await fetch(`${base}/chat/completions`, {
     method: 'POST', signal,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.key}` },
-    body: JSON.stringify({ model: cfg.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: cfg.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }] }),
   });
   if (!r.ok) throw new Error(`openai ${r.status}`);
   const j = await r.json() as { choices?: { message?: { content?: string } }[] };

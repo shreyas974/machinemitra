@@ -150,11 +150,13 @@ export class Sync {
     const { Bytes } = this.fb.fsMod;
     const { id: _id, _s, ...data } = rec;
     if (store === 'models') {
-      const p = packModel(data.model as Parameters<typeof packModel>[0]);
-      return { machineId: rec.id, ...p, memory: Bytes.fromUint8Array(p.memory), updatedAt: rec.updatedAt };
+      const { neural, ...p } = packModel(data.model as Parameters<typeof packModel>[0]);
+      // Firestore keeps no lists inside lists: the neural memory goes up as one flat list
+      const flatNeural = neural ? { version: neural.version, dim: neural.dim, threshold: neural.threshold, memory: neural.memory.flat() } : undefined;
+      return { machineId: rec.id, ...p, memory: Bytes.fromUint8Array(p.memory), ...(flatNeural ? { neural: flatNeural } : {}), updatedAt: rec.updatedAt };
     }
     if (store === 'checks') {
-      const { f: _f, spec, ...c } = data;
+      const { f: _f, emb: _e, spec, ...c } = data;
       return { ...c, ...(spec instanceof Uint8Array ? { spec: Bytes.fromUint8Array(spec) } : {}) };
     }
     return data;
@@ -164,6 +166,10 @@ export class Sync {
     try {
       if (store === 'models') {
         const model = unpackModel({ ...(d as PackedModel), memory: d.memory.toUint8Array() });
+        if (d.neural) {
+          const { dim, memory } = d.neural as { dim: number; memory: number[] };
+          model.neural = { ...d.neural, memory: Array.from({ length: memory.length / dim }, (_, i) => memory.slice(i * dim, (i + 1) * dim)) };
+        }
         const { machineId: _m, updatedAt: _u, ...clean } = model as typeof model & { machineId?: string; updatedAt?: number };
         return { id, machineId: id, model: clean, updatedAt: d.updatedAt };
       }

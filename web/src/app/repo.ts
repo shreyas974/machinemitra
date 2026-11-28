@@ -10,10 +10,10 @@ export interface Machine {
   sample?: boolean; createdAt: number; updatedAt: number; enrolledAt?: number; nClips?: number; hasModel?: boolean;
 }
 export interface ModelRec { id: string; machineId: string; model: Model; updatedAt: number }
-export interface Clip { id: string; machineId: string; ts: number; source: string; f: ClipFeatures; updatedAt: number }
+export interface Clip { id: string; machineId: string; ts: number; source: string; f: ClipFeatures; emb?: number[]; updatedAt: number }
 export interface Check {
-  id: string; machineId: string; ts: number; ratio: number; patternRatio: number; bandRatio: number; status: Status;
-  explanation: Explanation; source: Source; confirmed?: boolean; spec?: Uint8Array; bandZ?: number[]; f?: ClipFeatures; updatedAt: number; device?: string;
+  id: string; machineId: string; ts: number; ratio: number; patternRatio: number; bandRatio: number; neuralRatio?: number; status: Status;
+  explanation: Explanation; source: Source; confirmed?: boolean; spec?: Uint8Array; bandZ?: number[]; f?: ClipFeatures; emb?: number[]; updatedAt: number; device?: string;
 }
 export interface TicketRec { id: string; machineId: string; checkId: string; ts: number; ticket: Ticket; source: string; facts: Facts; done: boolean; ticked: number[]; updatedAt: number }
 
@@ -67,7 +67,7 @@ export class Repo {
 
   // ---- clips (this device only)
   clips(machineId: string) { return this.db.byMachine<Clip>('clips', machineId); }
-  addClip(machineId: string, f: ClipFeatures, source: string) { return this.save<Clip>('clips', { id: newId(), machineId, ts: Date.now(), source, f, updatedAt: 0 }); }
+  addClip(machineId: string, f: ClipFeatures, source: string, emb?: number[] | null) { return this.save<Clip>('clips', { id: newId(), machineId, ts: Date.now(), source, f, emb: emb ?? undefined, updatedAt: 0 }); }
 
   // ---- checks
   async checks(machineId: string) { return (await this.db.byMachine<Check>('checks', machineId)).sort((a, b) => a.ts - b.ts); }
