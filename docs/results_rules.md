@@ -1,6 +1,6 @@
 # Security rules tests
 
-firebase/firestore.rules against the Firebase emulators with throwaway accounts (scripts/rules-test.ts): **18/18** behave as expected.
+firebase/firestore.rules against the Firebase emulators with throwaway accounts (scripts/rules-test.ts): **19/19** behave as expected.
 
 | Case | Expected | Result |
 |---|---|---|
@@ -10,6 +10,7 @@ firebase/firestore.rules against the Firebase emulators with throwaway accounts 
 | another account cannot read it | deny | pass |
 | another account cannot list it | deny | pass |
 | another account cannot write into it | deny | pass |
+| that other account still writes its own machine | allow | pass |
 | a signed-out visitor cannot read it | deny | pass |
 | an unknown field is refused | deny | pass |
 | a 41-character name is refused | deny | pass |

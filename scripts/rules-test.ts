@@ -66,6 +66,7 @@ async function check1([name, expect, run]: Case) {
     ['another account cannot read it', 'deny', () => getDoc(path(B.db, ua, 'machines', 'm1'))],
     ['another account cannot list it', 'deny', () => getDocs(collection(B.db, 'users', ua, 'machines'))],
     ['another account cannot write into it', 'deny', () => setDoc(path(B.db, ua, 'machines', 'm2'), machine())],
+    ['that other account still writes its own machine', 'allow', () => setDoc(path(B.db, ub, 'machines', 'm1'), machine())],
     ['a signed-out visitor cannot read it', 'deny', async () => { await signOut(G.auth); return getDoc(path(G.db, ua, 'machines', 'm1')); }],
     ['an unknown field is refused', 'deny', () => setDoc(path(A.db, ua, 'machines', 'm3'), machine({ admin: true }))],
     ['a 41-character name is refused', 'deny', () => setDoc(path(A.db, ua, 'machines', 'm4'), machine({ name: 'x'.repeat(41) }))],
