@@ -3,14 +3,16 @@
 **Sound checks for workshop machines.** Record a machine running well for 30 seconds. MachineMitra learns that
 sound, warns you when it changes, and writes the fitter a ticket in Hindi or English that says what to check.
 
-- **Website:** https://shreyas974.github.io/machinemitra/
-- **App (works on a phone, nothing to install):** https://shreyas974.github.io/machinemitra/app/
-- **Demo video (2.5 min):** https://shreyas974.github.io/machinemitra/media/MachineMitra-demo.mp4
-- **Pitch deck:** [PowerPoint](https://shreyas974.github.io/machinemitra/media/MachineMitra-Build2036.pptx) · [PDF](https://shreyas974.github.io/machinemitra/media/MachineMitra-Build2036.pdf)
+- **Website:** https://machinemitra.vercel.app
+- **App (works on a phone, nothing to install):** https://machinemitra.vercel.app/app/ · sign in (optional): https://machinemitra.vercel.app/signin/
+- **Demo video:** https://machinemitra.vercel.app/media/MachineMitra-demo.mp4
+- **Pitch deck:** [PowerPoint](https://machinemitra.vercel.app/media/MachineMitra-Build2036.pptx) · [PDF](https://machinemitra.vercel.app/media/MachineMitra-Build2036.pdf)
+- **Security notes:** https://machinemitra.vercel.app/security.html
 - Built for **Build 2036**, the hackathon of the TiE Global Summit 2026, Indore · Frontier: **Manufacturing Renaissance**
 
 > No machine nearby? Open the app and tap **Try a sample machine**. It sets up a fan with a synthetic sound, a week
 > of checks and one alert, so every screen can be seen in a minute. Then tap **Check now → Sample: bearing fault**.
+> No account is needed; **Sign in** with Google or email to keep machines on every phone.
 
 ![Architecture](docs/architecture.png)
 
@@ -34,11 +36,13 @@ sound, warns you when it changes, and writes the fitter a ticket in Hindi or Eng
 | Add a machine | Name, type, location, rated speed, last service |
 | Learn its healthy sound | Record 3 to 5 clips of 10 seconds while it runs well. The model is learned on the phone and its alert line is set from held-out healthy clips |
 | Check it any time | Record 10 seconds from the same spot: healthy, watch or alert, its score against the alert line, the two detectors, and a chart of the frequency bands that changed |
+| See the sound | A 3D view of the check: frequency across, time back to front, level up, with the bands outside the healthy range in red |
 | Act on the ticket | On a change, a ticket in English or Hindi quotes the measured numbers and lists 3 to 5 things to check, with a voice note, share and a checklist |
 | Keep learning | If a fitter finds nothing wrong, **Inspected: it is fine** adds that recording to the machine's healthy memory |
+| Sync every phone | Sign in with Google, an email and password, or an email link: machines, their learned sound, checks and tickets follow the account |
 
-Every recording is scored **in the phone's browser** and never uploaded. Only the numbers the model needs are kept,
-in the browser's IndexedDB.
+Every recording is scored **in the phone's browser** and never uploaded. Without an account everything stays in the
+browser (IndexedDB). With one, only results sync: scores, tickets, the learned model and a 6 KB picture of the sound.
 
 ## How the detection works
 
@@ -75,6 +79,8 @@ rule-based writer is used, so it works fully offline.
 | Browser vs Python | Identical log-mel features to 3 decimals; scores within 0.01 | [web/app/test/parity.mjs](web/app/test/parity.mjs) |
 | Speed in the app's JavaScript (laptop CPU) | Learning a machine about 65 ms; scoring a 10-second clip about 40 ms | same |
 | Ticket agent, 15 scenarios × 2 languages | **30/30** pass the guardrails, correct script for Hindi | [docs/results_agent.md](docs/results_agent.md) |
+| Firestore security rules, emulator tests | **18/18** behave as expected: only a verified owner reads or writes; bad fields refused | [docs/results_rules.md](docs/results_rules.md) |
+| Cloud copy of a model (half floats) | A check scores within **0.01** of the device copy | [web/src/core/test/codec.test.ts](web/src/core/test/codec.test.ts) |
 | How much healthy sound it needs | Accuracy on subtle DCASE faults grows with more healthy clips | [docs/results_curve.md](docs/results_curve.md), [docs/results_fewshot.md](docs/results_fewshot.md) |
 
 Baseline figures: Table 1 of the DCASE 2025 Task 2 paper ([arXiv:2506.10097](https://arxiv.org/abs/2506.10097)).
@@ -85,60 +91,89 @@ Baseline figures: Table 1 of the DCASE 2025 Task 2 paper ([arXiv:2506.10097](htt
 > not part of these results. The sample machine's sounds are synthetic. A one-off noise during a recording (a
 > dropped tool) can raise a score; the ticket's first step is to record again.
 
+## Security
+
+- **Accounts:** Firebase Authentication (Google, email and password, email link). Email accounts sync only after the
+  address is verified; passwords need 8+ characters with a lowercase letter and a number (enforced by the server).
+- **Data:** Cloud Firestore in Mumbai under `users/{uid}`, with rules that admit only that verified account and check
+  every field ([firebase/firestore.rules](firebase/firestore.rules), 18 emulator tests). Recordings never leave the phone.
+- **Web:** Vercel, HTTPS only (HSTS), a strict Content Security Policy with hashed inline scripts, no framing,
+  `nosniff`, a permissions policy that allows only the microphone, self-hosted fonts, no trackers ([vercel.json](vercel.json)).
+- **API:** `/api/ticket` verifies each Firebase ID token against Google's keys, limits requests per account and per
+  address, caps and validates the body, and keeps the model key on the server ([api/](api)).
+- **Edge:** Vercel's platform firewall in front of every request; project firewall rules for the API are staged.
+
+Details: [security notes](https://machinemitra.vercel.app/security.html).
+
 ## Run it
 
-The website and app are static files: open them from GitHub Pages, or serve `web/` with any web server. The phone's
-browser needs **HTTPS** (or `localhost`) to allow the microphone.
+```bash
+npm ci
+npm run dev            # http://localhost:5173: website, /app/, /signin/
+npm test               # detector, codec and agent unit tests (Vitest)
+npm run typecheck
+npm run build          # dist/, with the inline-script hashes checked against vercel.json
+```
 
-Full stack, with the optional LLM ticket writer:
+Sign-in and sync against local emulators (needs Java): `npm run emulators`, then open
+`http://localhost:5173/signin/?emu=1`; `npm run test:rules` runs the security-rules tests.
+
+The phone's browser needs **HTTPS** (or `localhost`) to allow the microphone. Deploy: `vercel deploy --prod`.
+
+Self-hosted, with the optional LLM ticket writer: `npm run build`, then
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env            # optional: add GEMINI_API_KEY or OPENAI_API_KEY
 uvicorn server.main:app --port 8000
-# website http://localhost:8000/ · app http://localhost:8000/app/ · API docs http://localhost:8000/api/docs
 ```
 
-Or `docker build -t machinemitra . && docker run -p 8000:8000 --env-file .env machinemitra`.
+or `docker build -t machinemitra . && docker run -p 8000:8000 --env-file .env machinemitra`.
 
-Tests and evaluations:
+Evaluations:
 
 ```bash
 pytest -q                                   # Python reference and server
-node web/app/test/agent_eval.mjs            # ticket agent        -> docs/results_agent.md
-node web/app/test/synth.mjs                 # sample machine: healthy vs fault
+npm run eval:agent                          # ticket agent        -> docs/results_agent.md
 bash scripts/get_dcase.sh                   # DCASE 2025 dev set, about 1.9 GB
 python -m eval.dcase_eval                   # benchmark           -> docs/results_dcase.md
 python -m eval.dcase_eval --few-shot 5      #                     -> docs/results_fewshot.md
 python -m eval.dcase_eval --curve           #                     -> docs/results_curve.md
-python -m scripts.make_demo_audio && node web/app/test/parity.mjs demo_audio   # browser vs Python
+python -m scripts.make_demo_audio && npx tsx scripts/parity.ts demo_audio   # browser vs Python
 ```
 
 ## Repository
 
 ```
-web/index.html          the website
-web/app/                the app (PWA): js/dsp.js, model.js, agent.js, recorder.js, db.js, synth.js, main.js
-web/app/test/           parity, sample-machine and agent tests (Node)
-server/                 FastAPI: serves the site and app, /api/health, /api/ticket (LLM + guardrails), /api/benchmark
-mm/                     Python reference of the detector (audio, scorer, explain)
-eval/dcase_eval.py      DCASE 2025 benchmark, few-shot and learning curve
+web/index.html, signin/, app/   the website, the sign-in page and the app shell (Vite multi-page build)
+web/src/core/           the detector and ticket agent, pure TypeScript shared by the app and the API (+ Vitest tests)
+web/src/app/            the app: screens, recorder, per-person IndexedDB, Firestore sync engine with an outbox
+web/src/viz/            the 3D sound view (three.js)
+web/src/shared/         sign-in session, loaded only when needed
+web/public/             the design kit, media, icons, security.txt
+api/                    Vercel functions: /api/health, /api/ticket (token check, rate limits, LLM + guardrails)
+firebase/               Firestore rules and indexes; firebase.json sets the sign-in providers
+vercel.json             security headers, the /__/auth proxy for first-party sign-in, redirects
+mm/, eval/              Python reference of the detector and the DCASE 2025 evaluation
+server/                 FastAPI for a self-hosted copy
 docs/                   results, architecture, impact case
-tests/                  pytest for the reference and the server
+scripts/                agent eval, rules tests, parity, the 3D demo data, CSP and prune build steps
 ```
 
 ## Roadmap
 
 1. Pilot with 2–3 machine shops in Pithampur or Sanwer: detection and false alarms per hour on real machines.
 2. An always-on ESP32 + MEMS-microphone node for critical machines (about ₹500–1,000, our estimate).
-3. A per-machine subscription after the pilot; a team dashboard on the server.
+3. A per-machine subscription after the pilot; shared workshop accounts with roles for owner and fitters.
 
 ## Data, licences and tools
 
 - **Data:** DCASE 2025 Task 2 development set ([challenge page](https://dcase.community/challenge2025/task-first-shot-unsupervised-anomalous-sound-detection-for-machine-condition-monitoring)), read from the Hugging Face mirror `HTill/dcase2025_task2_dev`; no audio is redistributed here.
 - **Website design kit:** the layout, motion and UI components under `web/assets/` come from the design kit used to build the site.
 - **Icons:** Chrome, Safari, Android and Apple marks via the SVG Logos collection (CC0); product names and logos are trademarks of their owners.
+- **Cloud:** Vercel (hosting, firewall, functions) and Firebase (Authentication, Cloud Firestore).
+- **Libraries:** three.js (3D view), Firebase JS SDK, jose (token checks), Vite, Vitest; fonts Epilogue, JetBrains Mono and Noto Sans Devanagari (OFL), served from the site.
 - **AI tools used to build this project:** Claude Code (Anthropic) helped with research, code, tests, documentation, the slide deck and the demo video. Optional runtime LLM for tickets: Google Gemini or OpenAI models (not required).
 
 Built by **Shreyas Gowda G S** · B.E. AI & ML, Sri Krishna Institute of Technology, Bengaluru.

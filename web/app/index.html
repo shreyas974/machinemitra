@@ -6,12 +6,11 @@
 <title>MachineMitra app: machine sound checks</title>
 <meta name="description" content="Record a machine running well, then check it any time. MachineMitra scores the sound on this phone and writes a ticket in Hindi or English when it changes.">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..600&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="manifest" href="/app.webmanifest">
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
@@ -26,7 +25,8 @@
       <a href="#/tickets" data-tab="tickets">Tickets</a>
       <a href="#/settings" data-tab="settings">Settings</a>
     </nav>
-    <span class="mode" id="mode" title="Where checks run">On this phone</span>
+    <a class="mode" id="mode" href="#/settings" data-state="guest">On this phone</a>
+    <div class="acctbtn" id="acct"></div>
   </div>
 </header>
 
@@ -41,6 +41,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog class="dlg" id="dlg"><form method="dialog"><h2 id="dlg-h"></h2><p id="dlg-p"></p><div class="row row--end"><button class="btn btn--ghost" value="cancel">Cancel</button><button class="btn btn--danger" value="ok" id="dlg-ok">Delete</button></div></form></dialog>
 <noscript><p class="noscript">MachineMitra needs JavaScript to record and score sound on this device.</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="/src/app/main.ts"></script>
 </body>
 </html>

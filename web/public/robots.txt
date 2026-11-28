@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /signin/
+Sitemap: https://machinemitra.vercel.app/sitemap.xml

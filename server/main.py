@@ -1,4 +1,5 @@
-"""MachineMitra server: serves the website and the app, and offers an LLM ticket writer to the app.
+"""MachineMitra self-hosted server: serves the built website and app (dist/, from `npm run build`) and offers an
+LLM ticket writer to the app, for a workshop that runs its own copy. The public deployment is on Vercel (api/).
 
 Detection never runs here: every recording is scored on the phone. The app sends only the measured facts
 (scores, the changed frequency bands, the machine's name) when it asks this server for a ticket.
@@ -12,7 +13,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -20,10 +20,10 @@ from . import ticket
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
-WEB = ROOT / "web"
+WEB = ROOT / "dist" if (ROOT / "dist" / "index.html").exists() else ROOT / "web"
 DOCS = ROOT / "docs"
 
-app = FastAPI(title="MachineMitra", version="1.0.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="MachineMitra", version="2.0.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 
 class TicketRequest(BaseModel):
@@ -52,12 +52,6 @@ def write_ticket(req: TicketRequest) -> dict:
 def benchmark() -> dict:
     """The benchmark reports in docs/, as Markdown, for anyone checking the numbers."""
     return {p.stem: p.read_text(encoding="utf-8") for p in sorted(DOCS.glob("results_*.md"))}
-
-
-@app.get("/app/config.json")
-def app_config() -> JSONResponse:
-    # the static site ships {"server": false}; here the app learns that this server answers
-    return JSONResponse({"server": True}, headers={"Cache-Control": "no-store"})
 
 
 app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

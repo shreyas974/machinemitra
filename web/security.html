@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Security · MachineMitra</title>
+<meta name="description" content="How MachineMitra protects accounts and machine data: sign-in, database rules, browser security headers, the firewall and the API.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="/src/styles/fonts.css">
+<link rel="stylesheet" href="/assets/system.css">
+<style>:root{--p-bg:#ffffff;--p-surface:#f3f3f3;--p-ink:#232323;--p-muted:#686868;--p-accent:#a1ffcb;--p-accent-ink:#232323;--p-action:#232323;--p-action-ink:#ffffff;--font-display:"Epilogue Variable","Epilogue",system-ui,sans-serif;--font-text:"Epilogue Variable","Epilogue",system-ui,sans-serif;--display-weight:400}
+.doc{max-width:66ch;margin:0 auto;padding:var(--s-9) var(--gut) var(--s-8)}.doc h1{font-size:var(--t-h2);margin:0 0 var(--s-6)}.doc h2{font-size:var(--t-card);margin:var(--s-7) 0 var(--s-3)}.doc p,.doc li{line-height:1.7}.doc p{margin:0 0 var(--s-4)}.doc ul{margin:0 0 var(--s-4);padding-left:1.2em;display:grid;gap:var(--s-2)}.doc code{font-family:"JetBrains Mono Variable",ui-monospace,monospace;font-size:.92em}.doc .top{display:flex;gap:var(--s-5);margin-bottom:var(--s-7)}
+@view-transition{navigation:auto}</style>
+</head>
+<body><main class="doc" id="top">
+<p class="top"><a class="link" href="/">MachineMitra</a><a class="link" href="/app/">Open the app</a></p>
+<h1>Security</h1>
+<p>MachineMitra is built so that the most sensitive thing it handles, the sound of a workshop, never leaves the phone, and so that everything that does is reachable only by its owner.</p>
+<h2>Accounts</h2><ul>
+<li>Sign-in by Firebase Authentication: Google, an email and password, or a one-time email link.</li>
+<li>Email accounts must verify their address before anything syncs.</li>
+<li>Passwords need 8 or more characters with a lowercase letter and a number, enforced by the server; repeated failures are throttled.</li>
+<li>Sign-in errors never reveal whether an email has an account.</li>
+<li>Deleting an account needs a recent sign-in.</li></ul>
+<h2>Data</h2><ul>
+<li>Recordings are scored in the browser and never uploaded.</li>
+<li>Synced records live in Cloud Firestore (Mumbai region, deletion-protected) under <code>users/&lt;your id&gt;</code>. The database rules let only that signed-in, verified account read or write them, check every field's type and size, and close everything else.</li>
+<li>On each phone, every person's records sit in a separate browser database.</li></ul>
+<h2>Web</h2><ul>
+<li>Served over HTTPS only, with HTTP Strict Transport Security.</li>
+<li>A strict Content Security Policy: scripts only from this site and Google's sign-in service, no plug-ins, no framing by other sites.</li>
+<li>No sniffing of content types, a strict referrer policy, and a permissions policy that allows the microphone for this site only and turns off the camera and location.</li>
+<li>Fonts and scripts are served from this site; there are no trackers.</li></ul>
+<h2>API</h2><ul>
+<li><code>/api/ticket</code> accepts only signed-in requests: each Firebase ID token is checked against Google's public keys for its issuer, audience and expiry.</li>
+<li>Requests are limited per account and per address, bodies are capped at 16 KB and checked against a schema, and the language-model key stays on the server.</li>
+<li>Model output must pass the same guardrails as the app: measured numbers in the evidence, no diagnosis wording, a severity that matches the score.</li></ul>
+<h2>Edge</h2><ul>
+<li>Vercel's platform firewall mitigates denial-of-service traffic in front of every request.</li></ul>
+<h2>Engineering</h2><ul>
+<li>Pinned dependencies, and a type check, unit tests and the Python reference tests on every push.</li>
+<li>The source is public: <a class="link" href="https://github.com/shreyas974/machinemitra">github.com/shreyas974/machinemitra</a>.</li></ul>
+<h2>Reporting a problem</h2><p>Report a vulnerability privately through the repository's <a class="link" href="https://github.com/shreyas974/machinemitra/security/advisories/new">security advisories</a>. Please do not test against other people's accounts.</p>
+</main></body></html>

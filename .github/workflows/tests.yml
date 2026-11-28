@@ -1,17 +1,34 @@
 name: Tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  test:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - run: npm ci
+      - run: npx --yes firebase-tools@15.37.0 emulators:exec --only auth,firestore --project machinemitra "npm run test:rules"
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
       - run: sudo apt-get install -y libsndfile1
       - run: pip install -r requirements.txt
       - run: pytest -q
-      - run: node web/app/test/agent_eval.mjs
-      - run: node web/app/test/synth.mjs
-      - run: node web/app/test/level.mjs

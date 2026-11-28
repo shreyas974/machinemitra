@@ -1,0 +1,16 @@
+/.venv
+/data
+/demo_audio
+/store
+/mm
+/eval
+/server
+/tests
+/docs
+/web/.taste-skill
+/web/shots
+/web/public/assets/photos
+/web/public/assets/objects
+/web/public/assets/scenes
+/.pytest_cache
+*.db

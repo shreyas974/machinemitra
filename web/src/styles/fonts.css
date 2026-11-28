@@ -1,0 +1,5 @@
+/* Fonts served from this site (no third-party font requests): Epilogue for text, JetBrains Mono for numbers,
+   Noto Sans Devanagari for Hindi tickets. Variable files, latin and devanagari subsets only. */
+@import '@fontsource-variable/epilogue';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/noto-sans-devanagari';

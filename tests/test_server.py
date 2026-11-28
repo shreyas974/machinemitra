@@ -16,7 +16,6 @@ def test_health_and_site(monkeypatch):
     assert h["service"] == "machinemitra" and h["llm"] is False
     assert client.get("/").status_code == 200
     assert client.get("/app/").status_code == 200
-    assert client.get("/app/config.json").json() == {"server": True}
 
 
 def test_ticket_without_llm_is_503(monkeypatch):

@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// MachineMitra cloud data. Every document belongs to one person, under users/{uid}; nothing else can be read or
+// written. Email-and-password accounts sync only after the address is verified. Recordings never come here: a
+// check carries its scores and a 6 KB picture of the sound, a model its learned numbers.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function verified() {
+      return request.auth.token.email_verified == true
+        || request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function owner(uid) { return signedIn() && request.auth.uid == uid && verified(); }
+
+    function str(v, max) { return v is string && v.size() <= max; }
+    function optStr(d, k, max) { return !(k in d) || str(d[k], max); }
+    function optBool(d, k) { return !(k in d) || d[k] is bool; }
+    function key(v) { return v is string && v.size() > 0 && v.size() <= 64; }
+    // timestamps are milliseconds, never more than 10 minutes ahead of the server clock
+    function stamp(d) { return d.updatedAt is int && d.updatedAt <= request.time.toMillis() + 600000; }
+    function nums(v, n) { return v is list && v.size() == n; }
+
+    function profile(d) {
+      return d.keys().hasOnly(['lang', 'name', 'createdAt', 'updatedAt'])
+        && (!('lang' in d) || d.lang in ['en', 'hi'])
+        && optStr(d, 'name', 80)
+        && stamp(d);
+    }
+
+    function machine(d) {
+      return d.keys().hasOnly(['name', 'type', 'location', 'rpm', 'service', 'sample', 'createdAt', 'updatedAt', 'enrolledAt', 'nClips', 'hasModel'])
+        && d.keys().hasAll(['name', 'type', 'createdAt', 'updatedAt'])
+        && str(d.name, 40) && d.name.size() > 0 && str(d.type, 24)
+        && optStr(d, 'location', 40) && optStr(d, 'rpm', 8) && optStr(d, 'service', 24)
+        && optBool(d, 'sample') && optBool(d, 'hasModel')
+        && (!('nClips' in d) || (d.nClips is int && d.nClips >= 0 && d.nClips <= 500))
+        && d.createdAt is int && stamp(d);
+    }
+
+    function model(d, mid) {
+      return d.keys().hasOnly(['machineId', 'version', 'nClips', 'seed', 'mean', 'std', 'dim', 'count', 'memory', 'bandMean', 'bandStd',
+                               'tPattern', 'tBand', 'enrollScores', 'explainMean', 'explainStd', 'explainLevel', 'updatedAt'])
+        && d.machineId == mid && d.version == 1
+        && d.dim == 320 && d.count is int && d.count > 0 && d.count <= 1400
+        && d.memory is bytes && d.memory.size() == d.count * 640
+        && nums(d.mean, 320) && nums(d.std, 320) && nums(d.bandMean, 64) && nums(d.bandStd, 64)
+        && nums(d.explainMean, 16) && nums(d.explainStd, 16)
+        && d.enrollScores is list && d.enrollScores.size() <= 500
+        && d.nClips is int && d.tPattern is number && d.tBand is number && d.explainLevel is number
+        && stamp(d);
+    }
+
+    function check(d) {
+      return d.keys().hasOnly(['machineId', 'ts', 'ratio', 'patternRatio', 'bandRatio', 'status', 'explanation', 'source', 'confirmed', 'spec', 'bandZ', 'updatedAt', 'device'])
+        && key(d.machineId) && d.ts is int
+        && d.ratio is number && d.patternRatio is number && d.bandRatio is number
+        && d.status in ['healthy', 'watch', 'alert'] && d.source in ['mic', 'upload', 'sample']
+        && d.explanation is map && d.explanation.keys().hasOnly(['changes', 'overallDb', 'delta', 'spread'])
+        && (!('spec' in d) || (d.spec is bytes && d.spec.size() <= 8192))
+        && (!('bandZ' in d) || (d.bandZ is list && d.bandZ.size() <= 64))
+        && optBool(d, 'confirmed') && optStr(d, 'device', 40)
+        && stamp(d);
+    }
+
+    function ticket(d) {
+      return d.keys().hasOnly(['machineId', 'checkId', 'ts', 'ticket', 'source', 'facts', 'done', 'ticked', 'updatedAt'])
+        && key(d.machineId) && key(d.checkId) && d.ts is int
+        && str(d.source, 60) && d.done is bool && d.ticked is list && d.ticked.size() <= 10
+        && d.facts is map
+        && d.ticket is map
+        && d.ticket.keys().hasOnly(['machine', 'severity', 'language', 'summary', 'evidence', 'whatChanged', 'checks', 'safety'])
+        && d.ticket.severity in ['watch', 'inspect-soon', 'stop-and-inspect'] && d.ticket.language in ['en', 'hi']
+        && str(d.ticket.summary, 400) && str(d.ticket.whatChanged, 400) && str(d.ticket.safety, 400)
+        && d.ticket.evidence is list && d.ticket.evidence.size() <= 8
+        && d.ticket.checks is list && d.ticket.checks.size() <= 8
+        && stamp(d);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && profile(request.resource.data);
+
+      match /machines/{mid} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && key(mid) && machine(request.resource.data);
+      }
+      match /models/{mid} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && key(mid) && model(request.resource.data, mid);
+      }
+      match /checks/{cid} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && key(cid) && check(request.resource.data);
+      }
+      match /tickets/{tid} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && key(tid) && ticket(request.resource.data);
+      }
+    }
+
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
