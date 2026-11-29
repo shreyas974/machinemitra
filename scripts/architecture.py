@@ -10,24 +10,25 @@ INK, MUTED = "#232323", "#5d5d5d"
 W, H = 2.55, 1.2
 BOXES = {
     "mic":    (0.55, 5.05, "Microphone\nWeb Audio, 10 s\nresampled to 16 kHz", "#ffffff"),
-    "dsp":    (3.35, 5.05, "Features\nlog-mel 1024/512, 64 bands\nWelch spectrum", "#ffffff"),
-    "model":  (6.15, 5.05, "Healthy-sound model\npattern + band detectors\nalert line from own clips", "#ffffff"),
-    "exp":    (8.95, 5.05, "Explainer\n16 frequency bands\nchange vs baseline (dB)", "#ffffff"),
-    "db":     (3.35, 3.35, "IndexedDB, per person\nmachines · clip features\nchecks · tickets · outbox", "#ffffff"),
+    "dsp":    (3.35, 5.05, "Log-mel features\n128 mel bands, 10 s\nsame code as training", "#ffffff"),
+    "model":  (6.15, 5.05, "Neural encoder (AI)\nCNN trained on 5,000 clips\nONNX on WebAssembly", "#e3f8ec"),
+    "exp":    (8.95, 5.05, "Healthy memory\ndistance to 5+ healthy clips\nalert line from own clips", "#ffffff"),
+    "db":     (0.55, 3.35, "IndexedDB, per person\nmachines · embeddings\nchecks · tickets · outbox", "#ffffff"),
+    "stat":   (3.35, 3.35, "Explainers\npattern + band detectors\n16-band change (dB)", "#ffffff"),
     "agent":  (6.15, 3.35, "Ticket agent\nrules + guardrails\nEnglish / Hindi", "#ffffff"),
     "ui":     (8.95, 3.35, "Result and ticket\ncharts · voice note\nshare · confirm healthy", "#ffffff"),
     "auth":   (0.55, 1.05, "Firebase Auth\nGoogle · email · email link\nverified before sync", "#fff7e6"),
-    "fs":     (3.35, 1.05, "Firestore, Mumbai\nusers/{uid}/… only\nrules: 19/19 tests", "#fff7e6"),
-    "api":    (6.15, 1.05, "Vercel edge + API\nfirewall · CSP · HSTS\n/api/ticket: token, limits", "#eef4ff"),
-    "llm":    (8.95, 1.05, "LLM (optional)\nGemini or OpenAI\nsame guardrails", "#eef4ff"),
+    "fs":     (3.35, 1.05, "Firestore, Mumbai\nusers/{uid}/… only\nrules: 22/22 tests", "#fff7e6"),
+    "api":    (6.15, 1.05, "Vercel edge + API\nfirewall · CSP · HSTS\n/api/agent, /api/ticket: tokens", "#eef4ff"),
+    "llm":    (8.95, 1.05, "AI copilot (LLM)\ntickets + Ask MachineMitra\nguardrails in code", "#eef4ff"),
 }
-ARROWS = [("mic", "dsp"), ("dsp", "model"), ("model", "exp"), ("model", "db"), ("exp", "agent"), ("db", "agent"),
+ARROWS = [("mic", "dsp"), ("dsp", "model"), ("model", "exp"), ("exp", "agent"), ("dsp", "stat"), ("stat", "agent"),
           ("agent", "ui"), ("agent", "api"), ("api", "llm"), ("db", "fs"), ("auth", "fs")]
 
 fig, ax = plt.subplots(figsize=(12.4, 6.9), dpi=140)
 ax.set_xlim(0, 12.1); ax.set_ylim(0.3, 7.05); ax.axis("off")
 ax.add_patch(FancyBboxPatch((0.25, 2.95), 11.55, 3.75, boxstyle="round,pad=0.02,rounding_size=0.25", fc="#e9f9ef", ec="#2fbf71", lw=1.4))
-ax.text(0.5, 6.42, "On the phone, in the browser (PWA): every recording is scored here and never uploaded", fontsize=11, weight="bold", color="#17784a")
+ax.text(0.5, 6.42, "On the phone (PWA): the trained network scores every recording; audio is never uploaded", fontsize=11, weight="bold", color="#17784a")
 ax.add_patch(FancyBboxPatch((0.25, 0.45), 11.55, 2.15, boxstyle="round,pad=0.02,rounding_size=0.25", fc="none", ec="#2563eb", lw=1.2, ls="--"))
 ax.text(0.5, 0.62, "In the cloud, for a signed-in person only: scores, tickets and learned models sync; recordings never leave the phone", fontsize=9, color="#2563eb")
 for k, (x, y, text, c) in BOXES.items():

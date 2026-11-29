@@ -1,7 +1,8 @@
 # MachineMitra · मशीनमित्र
 
-**Sound checks for workshop machines.** Record a machine running well for 30 seconds. MachineMitra learns that
-sound, warns you when it changes, and writes the fitter a ticket in Hindi or English that says what to check.
+**AI sound checks for workshop machines.** Record a machine running well for 30 seconds. A neural network trained on
+5,000 machine recordings learns that sound on your phone, warns you when it changes, and an AI copilot tells the fitter
+what to check, in Hindi or English.
 
 - **Website:** https://machinemitra.vercel.app
 - **App (works on a phone, nothing to install):** https://machinemitra.vercel.app/app/ · sign in (optional): https://machinemitra.vercel.app/signin/
@@ -44,7 +45,28 @@ sound, warns you when it changes, and writes the fitter a ticket in Hindi or Eng
 Every recording is scored **in the phone's browser** and never uploaded. Without an account everything stays in the
 browser (IndexedDB). With one, only results sync: scores, tickets, the learned model and a 6 KB picture of the sound.
 
-## How the detection works
+## The AI
+
+**1. A trained neural sound encoder, running on the phone** ([train/](train), [web/src/app/encoder.ts](web/src/app/encoder.ts))
+
+- A 685,000-parameter CNN that turns 10 seconds of sound (128 log-mel bands, the app's own front end) into a
+  128-number embedding. Trained on the GPU on the 5,000 healthy clips of the DCASE 2025 development set, to tell
+  apart each machine type's 21 operating conditions and four synthetic fault-like versions of every clip (a new
+  tone, a frequency shift, an amplitude wobble, a time stretch), with an ArcFace head. The last epoch is reported,
+  fixed before training.
+- Exported to ONNX (2.75 MB; same output as PyTorch to 1.6e-7) and run in the browser with ONNX Runtime Web on
+  WebAssembly. A machine's healthy memory is the embeddings of its own healthy clips; a check scores its cosine
+  distance to the nearest of them against an alert line set from those clips. Audio never leaves the phone.
+
+**2. Two statistical detectors that explain** each alert: which frequency bands moved, by how many dB (below), and
+take over if the network cannot load on a device.
+
+**3. An AI maintenance copilot** ([api/agent.ts](api/agent.ts), the **Ask AI** tab): an LLM answers questions about
+your machines in English or Hindi from your own checks and tickets only, and drafts tickets; code rejects any answer
+that diagnoses, tells you to replace a part, or quotes a number that is not in your data. It needs a signed-in,
+verified account and the server's model key (`GEMINI_API_KEY`); without one, tickets are written on the phone.
+
+## How the explainers work
 
 Two detectors, each calibrated on held-out healthy recordings of that machine
 ([web/app/js/model.js](web/app/js/model.js), Python reference [mm/scorer.py](mm/scorer.py)):
@@ -73,13 +95,15 @@ rule-based writer is used, so it works fully offline.
 
 | Evidence | Result | Details |
 |---|---|---|
-| DCASE 2025 Task 2 benchmark, 5 machine types | **57.8 %** harmonic mean of AUC (source, target) and pAUC, against **56.3 %** and **56.9 %** for the two official baseline autoencoders, with no neural-network training | [docs/results_dcase.md](docs/results_dcase.md) |
+| DCASE 2025 Task 2 benchmark, 5 machine types: **trained neural encoder** | **62.6 %** harmonic mean of AUC (source, target) and pAUC, against **56.3 %** and **56.9 %** for the two official baseline autoencoders; valve source AUC 95.6 % | [docs/results_encoder.md](docs/results_encoder.md) |
+| Same benchmark, statistical detectors alone | 57.8 % | [docs/results_dcase.md](docs/results_dcase.md) |
+| The app's setting: a machine learned from **5 healthy clips** | AUC **62.7 %** with the neural encoder against 52.7 % with the statistical detectors | [docs/results_neural.md](docs/results_neural.md) |
 | Fan, target domain | AUC **56.6 %** against **38.8 %** and **38.6 %** for the baselines | same |
 | Phone microphone path (sample fan, learned and checked by mic) | healthy **0.83×**, faulty **6.22×** the alert line | [web/app/test](web/app/test) |
 | Browser vs Python | Identical log-mel features to 3 decimals; scores within 0.01 | [web/app/test/parity.mjs](web/app/test/parity.mjs) |
 | Speed in the app's JavaScript (laptop CPU) | Learning a machine about 65 ms; scoring a 10-second clip about 40 ms | same |
 | Ticket agent, 15 scenarios × 2 languages | **30/30** pass the guardrails, correct script for Hindi | [docs/results_agent.md](docs/results_agent.md) |
-| Firestore security rules, emulator tests | **19/19** behave as expected: only a verified owner reads or writes; bad fields refused | [docs/results_rules.md](docs/results_rules.md) |
+| Firestore security rules, emulator tests | **22/22** behave as expected: only a verified owner reads or writes; bad fields refused | [docs/results_rules.md](docs/results_rules.md) |
 | Cloud copy of a model (half floats) | A check scores within **0.01** of the device copy | [web/src/core/test/codec.test.ts](web/src/core/test/codec.test.ts) |
 | How much healthy sound it needs | Accuracy on subtle DCASE faults grows with more healthy clips | [docs/results_curve.md](docs/results_curve.md), [docs/results_fewshot.md](docs/results_fewshot.md) |
 
@@ -96,7 +120,7 @@ Baseline figures: Table 1 of the DCASE 2025 Task 2 paper ([arXiv:2506.10097](htt
 - **Accounts:** Firebase Authentication (Google, email and password, email link). Email accounts sync only after the
   address is verified; passwords need 8+ characters with a lowercase letter and a number (enforced by the server).
 - **Data:** Cloud Firestore in Mumbai under `users/{uid}`, with rules that admit only that verified account and check
-  every field ([firebase/firestore.rules](firebase/firestore.rules), 19 emulator tests). Recordings never leave the phone.
+  every field ([firebase/firestore.rules](firebase/firestore.rules), 22 emulator tests). Recordings never leave the phone.
 - **Web:** Vercel, HTTPS only (HSTS), a strict Content Security Policy with hashed inline scripts, no framing,
   `nosniff`, a permissions policy that allows only the microphone, self-hosted fonts, no trackers ([vercel.json](vercel.json)).
 - **API:** `/api/ticket` verifies each Firebase ID token against Google's keys, limits requests per account and per
@@ -131,7 +155,18 @@ uvicorn server.main:app --port 8000
 
 or `docker build -t machinemitra . && docker run -p 8000:8000 --env-file .env machinemitra`.
 
-Evaluations:
+Train and evaluate the neural encoder (needs the DCASE data and, for speed, a CUDA GPU; about 13 minutes on an RTX 3050):
+
+```bash
+bash scripts/get_dcase.sh                   # DCASE 2025 dev set, about 1.9 GB
+python -m train.features                    # the app's log-mel front end for all 6,000 clips
+python -m train.train_encoder --epochs 40   # -> data/encoder/encoder.pt
+python -m train.export_onnx                 # -> web/public/models/encoder.onnx, checked against PyTorch
+python -m train.report                      # -> docs/results_encoder.md, the website's 3D embedding data
+python -m train.eval_app                    # 5-clip setting -> docs/results_neural.md
+```
+
+Evaluations of the statistical detectors and the agent:
 
 ```bash
 pytest -q                                   # Python reference and server
@@ -147,7 +182,8 @@ python -m scripts.make_demo_audio && npx tsx scripts/parity.ts demo_audio   # br
 
 ```
 web/index.html, signin/, app/   the website, the sign-in page and the app shell (Vite multi-page build)
-web/src/core/           the detector and ticket agent, pure TypeScript shared by the app and the API (+ Vitest tests)
+train/                  the neural sound encoder: features, training, ONNX export, evaluations
+web/src/core/           the detectors, neural memory and ticket agent, pure TypeScript shared by the app and the API
 web/src/app/            the app: screens, recorder, per-person IndexedDB, Firestore sync engine with an outbox
 web/src/viz/            the 3D sound view (three.js)
 web/src/shared/         sign-in session, loaded only when needed
@@ -173,7 +209,7 @@ scripts/                agent eval, rules tests, parity, the 3D demo data, CSP a
 - **Website design kit:** the layout, motion and UI components under `web/assets/` come from the design kit used to build the site.
 - **Icons:** Chrome, Safari, Android and Apple marks via the SVG Logos collection (CC0); product names and logos are trademarks of their owners.
 - **Cloud:** Vercel (hosting, firewall, functions) and Firebase (Authentication, Cloud Firestore).
-- **Libraries:** three.js (3D view), Firebase JS SDK, jose (token checks), Vite, Vitest; fonts Epilogue, JetBrains Mono and Noto Sans Devanagari (OFL), served from the site.
-- **AI tools used to build this project:** Claude Code (Anthropic) helped with research, code, tests, documentation, the slide deck and the demo video. Optional runtime LLM for tickets: Google Gemini or OpenAI models (not required).
+- **Libraries:** PyTorch (training), ONNX Runtime Web (on-device inference), three.js (3D views), Firebase JS SDK, jose (token checks), Vite, Vitest; fonts Epilogue, JetBrains Mono and Noto Sans Devanagari (OFL), served from the site.
+- **AI tools used to build this project:** Claude Code (Anthropic) helped with research, code, tests, documentation, the slide deck and the demo video. Optional runtime LLM for tickets and the Ask MachineMitra copilot: Google Gemini or OpenAI models (not required; without a key, tickets are written on the phone).
 
 Built by **Shreyas Gowda G S** · B.E. AI & ML, Sri Krishna Institute of Technology, Bengaluru.
