@@ -180,6 +180,10 @@ python -m scripts.make_demo_audio && npx tsx scripts/parity.ts demo_audio   # br
 
 ## Repository
 
+The project's own code is about 300 KB: `train/`, `web/src/`, `api/`, `firebase/`, `scripts/` and `mm/`.
+`web/public/assets/` is a vendored design kit (marked so in `.gitattributes`), trimmed to the parts the pages load.
+The demo video and decks are served by the website rather than kept in Git, and the DCASE audio is never redistributed.
+
 ```
 web/index.html, signin/, app/   the website, the sign-in page and the app shell (Vite multi-page build)
 train/                  the neural sound encoder: features, training, ONNX export, evaluations
@@ -187,13 +191,14 @@ web/src/core/           the detectors, neural memory and ticket agent, pure Type
 web/src/app/            the app: screens, recorder, per-person IndexedDB, Firestore sync engine with an outbox
 web/src/viz/            the 3D sound view (three.js)
 web/src/shared/         sign-in session, loaded only when needed
-web/public/             the design kit, media, icons, security.txt
-api/                    Vercel functions: /api/health, /api/ticket (token check, rate limits, LLM + guardrails)
+web/public/             the trained model (models/encoder.onnx), 3D demo data, icons, the vendored design kit
+api/                    Vercel functions: /api/health, /api/ticket, /api/agent (token check, rate limits, LLM + guardrails)
 firebase/               Firestore rules and indexes; firebase.json sets the sign-in providers
 vercel.json             security headers, the /__/auth proxy for first-party sign-in, redirects
 mm/, eval/              Python reference of the detector and the DCASE 2025 evaluation
 server/                 FastAPI for a self-hosted copy
 docs/                   results, architecture, impact case
+tests/, web/src/core/test/   Python tests (detector, server) and Vitest unit tests (detector, codec, agent, neural)
 scripts/                agent eval, rules tests, parity, the 3D demo data, CSP and prune build steps
 ```
 
@@ -206,7 +211,7 @@ scripts/                agent eval, rules tests, parity, the 3D demo data, CSP a
 ## Data, licences and tools
 
 - **Data:** DCASE 2025 Task 2 development set ([challenge page](https://dcase.community/challenge2025/task-first-shot-unsupervised-anomalous-sound-detection-for-machine-condition-monitoring)), read from the Hugging Face mirror `HTill/dcase2025_task2_dev`; no audio is redistributed here.
-- **Website design kit:** the layout, motion and UI components under `web/assets/` come from the design kit used to build the site.
+- **Website design kit:** the layout, motion and UI components under `web/public/assets/` come from the design kit used to build the site; only the parts the pages load are kept.
 - **Icons:** Chrome, Safari, Android and Apple marks via the SVG Logos collection (CC0); product names and logos are trademarks of their owners.
 - **Cloud:** Vercel (hosting, firewall, functions) and Firebase (Authentication, Cloud Firestore).
 - **Libraries:** PyTorch (training), ONNX Runtime Web (on-device inference), three.js (3D views), Firebase JS SDK, jose (token checks), Vite, Vitest; fonts Epilogue, JetBrains Mono and Noto Sans Devanagari (OFL), served from the site.

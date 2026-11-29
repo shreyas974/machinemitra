@@ -1,5 +1,5 @@
-// After the build: drop the design kit's own demo pages, demo photographs and parts this site does not use, so
-// only what the pages load is deployed (the kit stays complete in web/public/assets for development).
+// After the build: drop any design-kit demo pages, demo photographs and parts this site does not use, so only what
+// the pages load is deployed. The repository keeps only those parts already; this guards a kit copied in whole again.
 import fs from 'node:fs';
 import path from 'node:path';
 

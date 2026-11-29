@@ -22,3 +22,6 @@ firestore-debug.log
 .env*
 data/encoder/mels.npy
 .taste-skill/
+
+# Demo video and decks: served by the site (deployed from a local copy), too large for the repository
+/web/public/media/

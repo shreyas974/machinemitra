@@ -1,0 +1,2 @@
+# A design kit the website loads its layout, motion and UI parts from: vendored, not this project's code
+web/public/assets/** linguist-vendored
